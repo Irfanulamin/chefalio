@@ -1,143 +1,59 @@
 import type { Metadata } from "next";
-import {
-  LegalItem,
-  LegalLink,
-  LegalList,
-  LegalPage,
-  type LegalSection,
-} from "@/components/common/LegalPage";
+import { LegalPage, type LegalSection } from "@/components/common/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description:
-    "Learn how Chefalio collects, uses, and protects your personal information.",
+  description: "What Chefalio, a portfolio demo, stores and why.",
 };
 
-/**
- * Wording is unchanged from the previous version — this is a legal document,
- * so the edit here is to its presentation only.
- */
+const SUMMARY = [
+  "Chefalio is a portfolio demo, not a real business.",
+  "It only stores what an account needs to work.",
+  "Payments are Stripe test mode. No real card is ever charged.",
+  "No ads, no tracking, no analytics.",
+];
+
 const SECTIONS: LegalSection[] = [
   {
-    id: "introduction",
-    heading: "Introduction",
-    body: (
-      <p className="type-body" style={{ color: "var(--cs-text-secondary)" }}>
-        Welcome to Chefalio. We are committed to protecting your personal
-        information and your right to privacy. This Privacy Policy explains what
-        information we collect, how we use it, and what rights you have in
-        relation to it. By using Chefalio, you agree to the collection and use
-        of information in accordance with this policy.
-      </p>
-    ),
+    id: "what-gets-stored",
+    heading: "What gets stored",
+    body: "Nothing until you sign up. After that, only what your account needs:",
+    points: [
+      "Your name, username, email and profile photo.",
+      "The recipes you save, the chefs you follow and the orders you place.",
+      "Your password, hashed with bcrypt. Nobody can read it, including me.",
+    ],
   },
   {
-    id: "data-we-collect",
-    heading: "Data We Collect",
-    body: (
-      <>
-        <p className="type-body" style={{ color: "var(--cs-text-secondary)" }}>
-          We collect information you provide directly to us, as well as data
-          generated through your use of the platform:
-        </p>
-        <LegalList>
-          <LegalItem>
-            <strong style={{ color: "var(--cs-text-primary)" }}>
-              Account information:
-            </strong>{" "}
-            name, email address, and password when you register.
-          </LegalItem>
-          <LegalItem>
-            <strong style={{ color: "var(--cs-text-primary)" }}>
-              Profile data:
-            </strong>{" "}
-            profile photo, bio, and role (user or chef).
-          </LegalItem>
-          <LegalItem>
-            <strong style={{ color: "var(--cs-text-primary)" }}>Content:</strong>{" "}
-            recipes, cookbooks, and other content you create or purchase.
-          </LegalItem>
-          <LegalItem>
-            <strong style={{ color: "var(--cs-text-primary)" }}>
-              Usage data:
-            </strong>{" "}
-            pages visited, interactions, search queries, and session duration.
-          </LegalItem>
-          <LegalItem>
-            <strong style={{ color: "var(--cs-text-primary)" }}>
-              Payment data:
-            </strong>{" "}
-            transaction identifiers processed via our payment provider (we do
-            not store full card details).
-          </LegalItem>
-        </LegalList>
-      </>
-    ),
+    id: "payments",
+    heading: "Payments",
+    body: "Checkout runs on Stripe in test mode. Card details go straight to Stripe and never touch Chefalio's servers. No real money moves.",
   },
   {
-    id: "how-we-use-your-data",
-    heading: "How We Use Your Data",
-    body: (
-      <LegalList>
-        <LegalItem>
-          To provide, operate, and maintain the Chefalio platform.
-        </LegalItem>
-        <LegalItem>
-          To process transactions and send related information (receipts, order
-          updates).
-        </LegalItem>
-        <LegalItem>
-          To personalise your experience and surface relevant recipes and chefs.
-        </LegalItem>
-        <LegalItem>
-          To send administrative emails (password resets, security alerts).
-        </LegalItem>
-        <LegalItem>
-          To improve the platform through analytics and feedback.
-        </LegalItem>
-        <LegalItem>To comply with legal obligations.</LegalItem>
-      </LegalList>
-    ),
+    id: "services",
+    heading: "Services it uses",
+    body: "A few outside services do the heavy lifting. Each one only gets what its job needs:",
+    points: [
+      "Cloudinary hosts recipe and cookbook images.",
+      "Resend sends verification, password-reset and order-receipt emails.",
+      "Google handles “Sign in with Google”, only if you choose it.",
+      "Stripe runs the test checkout.",
+    ],
   },
   {
     id: "cookies",
     heading: "Cookies",
-    body: (
-      <p className="type-body" style={{ color: "var(--cs-text-secondary)" }}>
-        We use cookies and similar tracking technologies to maintain your
-        session, remember your preferences, and analyse platform usage. You can
-        instruct your browser to refuse all cookies or to indicate when a cookie
-        is being sent. However, if you do not accept cookies, some parts of
-        Chefalio may not function properly.
-      </p>
-    ),
+    body: "Only the ones that keep you signed in. They're httpOnly, so scripts on the page can't read them. Nothing tracks you across sites.",
   },
   {
-    id: "third-party-services",
-    heading: "Third-Party Services",
-    body: (
-      <p className="type-body" style={{ color: "var(--cs-text-secondary)" }}>
-        We may employ third-party companies and services to facilitate our
-        platform, including payment processors, cloud hosting providers, and
-        analytics services. These third parties have access to your personal
-        data only to perform specific tasks on our behalf and are obligated not
-        to disclose or use it for any other purpose.
-      </p>
-    ),
+    id: "demo-accounts",
+    heading: "Demo accounts",
+    body: "The demo user, chef and admin accounts are shared and read-only. Anything you see in them is sample data, not someone's real information.",
   },
   {
-    id: "contact-us",
-    heading: "Contact Us",
-    body: (
-      <p className="type-body" style={{ color: "var(--cs-text-secondary)" }}>
-        If you have any questions about this Privacy Policy or how we handle
-        your data, please contact us at{" "}
-        <LegalLink href="mailto:privacy@chefalio.xyz">
-          privacy@chefalio.xyz
-        </LegalLink>
-        .
-      </p>
-    ),
+    id: "deleting-your-data",
+    heading: "Deleting your data",
+    body: "It's a demo, so the data may be wiped at any time. Want your account gone sooner? Get in touch through irfanalamin.dev and it'll be deleted.",
   },
 ];
 
@@ -145,8 +61,8 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      summary="What we collect, why we collect it, and what you can ask us to do with it."
-      updated="May 2025"
+      intro="What Chefalio stores, why, and who else touches it. In plain words."
+      summary={SUMMARY}
       sections={SECTIONS}
     />
   );

@@ -22,6 +22,9 @@ const GUEST_ROUTES = [
   "/forgot-password",
   "/reset-password",
   "/verify-email",
+  // Public pages: a guest's 401 from the header's session check must not bounce them to sign-in.
+  "/privacy-policy",
+  "/terms-of-service",
 ]
 
 const isGuestRoute = () =>
