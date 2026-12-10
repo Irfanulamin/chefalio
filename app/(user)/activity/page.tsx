@@ -34,7 +34,7 @@ export default function ActivityPage() {
 
   return (
     <>
-      <title>Activity · Crumb</title>
+      <title>Crumb</title>
       <div className="app-root">
         <div className="page-content">
           <PageHeader

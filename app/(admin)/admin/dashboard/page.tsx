@@ -280,7 +280,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <title>Dashboard · Crumb Admin</title>
+      <title>Crumb</title>
 
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Page header */}

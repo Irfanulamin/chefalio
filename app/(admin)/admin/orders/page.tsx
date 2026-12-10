@@ -43,7 +43,7 @@ export default function AdminOrdersPage() {
 
   return (
     <>
-      <title>Orders · Crumb Admin</title>
+      <title>Crumb</title>
 
       <div className="space-y-4 max-w-7xl mx-auto">
         <PageHeader

@@ -56,7 +56,7 @@ export default function ChefsPage() {
 
   return (
     <>
-      <title>Chefs · Crumb</title>
+      <title>Crumb</title>
       <div className="app-root">
         <div className="page-content">
           <PageHeader

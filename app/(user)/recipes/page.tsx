@@ -119,7 +119,7 @@ export default function RecipesPage() {
 
   return (
     <div className="app-root">
-      <title>Recipes · Crumb</title>
+      <title>Crumb</title>
 
       <div className="page-content">
         <PageHeader

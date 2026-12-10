@@ -45,7 +45,7 @@ export default function AdminRecipesPage() {
 
   return (
     <>
-      <title>Recipes · Crumb Admin</title>
+      <title>Crumb</title>
 
       <div className="space-y-4 max-w-7xl mx-auto">
         <PageHeader

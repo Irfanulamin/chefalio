@@ -132,7 +132,7 @@ export default function ChefCookbooksPage() {
 
   return (
     <>
-      <title>My Cookbooks · Crumb</title>
+      <title>Crumb</title>
 
       <div className="space-y-5 max-w-7xl mx-auto">
         <PageHeader

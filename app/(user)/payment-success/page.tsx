@@ -4,7 +4,7 @@ import { OutcomePage } from "@/components/User/shared/OutcomePage";
 export default function PaymentSuccessPage() {
   return (
     <>
-      <title>Payment confirmed · Crumb</title>
+      <title>Crumb</title>
       <OutcomePage
         tone="success"
         icon={<CheckCircleIcon size={38} weight="fill" />}

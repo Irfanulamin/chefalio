@@ -462,7 +462,7 @@ export default function SingleRecipePage({
 
   return (
     <>
-      <title>{`${recipe.title} · Crumb`}</title>
+      <title>Crumb</title>
       <RecipeDetail recipe={recipe} />
     </>
   );

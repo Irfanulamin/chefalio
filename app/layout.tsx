@@ -34,8 +34,9 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Crumb · Your feed, but make it dinner.",
-    template: "%s · Crumb",
+    default: "Crumb",
+    // No %s: every page's tab reads just "Crumb", whatever title it sets.
+    template: "Crumb",
   },
   description,
   keywords: [

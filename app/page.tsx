@@ -8,8 +8,7 @@ import { QuickQuestions } from "../components/Home/QuickQuestions";
 import Footer from "../components/common/Footer";
 
 export const metadata: Metadata = {
-  // Absolute, so the home page doesn't get the " Â· Crumb" suffix twice.
-  title: { absolute: "Crumb Â· Your feed, but make it dinner." },
+  title: { absolute: "Crumb" },
   description:
     "Crumb is a marketplace for chef-tested recipes and cookbooks. Browse recipes for free, buy cookbooks from professional chefs, and publish and sell your own.",
 };
