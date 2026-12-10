@@ -9,7 +9,7 @@
  * gradients, a masked grid, a warm ground glow — and all the motion budget
  * goes to things the user can actually touch.
  *
- * Kept gradient-based rather than WebGL because Chefalio ships a white
+ * Kept gradient-based rather than WebGL because Crumb ships a white
  * light theme as well as a near-black dark one, and volumetric ray effects
  * only read against dark backgrounds. Every colour derives from `--primary`
  * and `--accent`, so both themes hold.
@@ -35,9 +35,9 @@ export function Beams() {
         className="absolute inset-x-0 -top-1/3 h-[150%]"
         style={{
           background: [
-            "radial-gradient(ellipse 26% 55% at 14% 8%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 70%)",
-            "radial-gradient(ellipse 34% 62% at 48% 0%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 72%)",
-            "radial-gradient(ellipse 28% 55% at 84% 6%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 26% 55% at 14% 8% in oklch, color-mix(in oklab, var(--primary) 26%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 34% 62% at 48% 0% in oklch, color-mix(in oklab, var(--primary) 30%, transparent), transparent 72%)",
+            "radial-gradient(ellipse 28% 55% at 84% 6% in oklch, color-mix(in oklab, var(--primary) 24%, transparent), transparent 70%)",
           ].join(","),
         }}
       />
@@ -47,12 +47,12 @@ export function Beams() {
         className="absolute inset-0 opacity-60"
         style={{
           backgroundImage:
-            "linear-gradient(to right, var(--cs-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--cs-border-subtle) 1px, transparent 1px)",
+            "linear-gradient(to right in oklch, var(--cs-border-subtle) 1px, transparent 1px), linear-gradient(to bottom in oklch, var(--cs-border-subtle) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
           maskImage:
-            "radial-gradient(ellipse 80% 60% at 50% 30%, #000 20%, transparent 75%)",
+            "radial-gradient(ellipse 80% 60% at 50% 30% in oklch, #000 20%, transparent 75%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 80% 60% at 50% 30%, #000 20%, transparent 75%)",
+            "radial-gradient(ellipse 80% 60% at 50% 30% in oklch, #000 20%, transparent 75%)",
         }}
       />
 
@@ -61,7 +61,7 @@ export function Beams() {
         className="absolute inset-x-0 bottom-0 h-2/3"
         style={{
           background:
-            "radial-gradient(ellipse 90% 100% at 50% 100%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 72%)",
+            "radial-gradient(ellipse 90% 100% at 50% 100% in oklch, color-mix(in oklab, var(--accent) 42%, transparent), transparent 72%)",
         }}
       />
 
@@ -70,7 +70,7 @@ export function Beams() {
         className="absolute inset-x-0 top-0 h-32"
         style={{
           background:
-            "linear-gradient(to bottom, var(--cs-surface-1), transparent)",
+            "linear-gradient(to bottom in oklch, var(--cs-surface-1), transparent)",
         }}
       />
     </div>

@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Header } from "../components/common/Header";
 import { Hero } from "../components/Home/Hero";
-import { FoodReel } from "../components/Home/FoodReel";
-import { Personas } from "../components/Home/Personas";
-import { HowItWorks } from "../components/Home/HowItWorks";
-import { FAQ } from "../components/Home/FAQ";
+import { PlatingNow } from "../components/Home/PlatingNow";
+import { PickYourSide } from "../components/Home/PickYourSide";
+import { ThreeSteps } from "../components/Home/ThreeSteps";
+import { QuickQuestions } from "../components/Home/QuickQuestions";
 import Footer from "../components/common/Footer";
 
 export const metadata: Metadata = {
-  title: "Chefalio",
+  // Absolute, so the home page doesn't get the " Â· Crumb" suffix twice.
+  title: { absolute: "Crumb Â· Your feed, but make it dinner." },
   description:
-    "Chefalio is a marketplace for chef-tested recipes and cookbooks. Browse thousands of recipes for free, buy cookbooks from professional chefs, and publish and sell your own.",
+    "Crumb is a marketplace for chef-tested recipes and cookbooks. Browse recipes for free, buy cookbooks from professional chefs, and publish and sell your own.",
 };
 
 /**
@@ -26,27 +27,27 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <div className="landing-root">
-      <Header />
+      <Header intro />
       <Hero />
       {/* Everything below the hero shares one soft, static glow in the brand
           greens, so the page doesn't read as a run of empty white bands.
           Plain CSS gradients: no WebGL, nothing animating, no scroll cost. */}
       <div className="relative isolate overflow-clip">
         <div aria-hidden className="landing-glow pointer-events-none absolute inset-x-0 top-0 -z-10" />
-        <Personas />
-        <FoodReel />
-        <HowItWorks />
-        <FAQ />
+        <PickYourSide />
+        <PlatingNow />
+        <ThreeSteps />
+        <QuickQuestions />
       </div>
       <style>{`
         .landing-glow {
           background:
-            radial-gradient(60% 22% at 12% 4%, color-mix(in oklab, var(--brand-sage) 42%, transparent), transparent 70%),
-            radial-gradient(45% 16% at 92% 18%, color-mix(in oklab, var(--brand-lime) 10%, transparent), transparent 70%),
-            radial-gradient(70% 20% at 20% 42%, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
-            radial-gradient(55% 18% at 88% 62%, color-mix(in oklab, var(--brand-sage) 36%, transparent), transparent 70%),
-            radial-gradient(50% 14% at 50% 74%, color-mix(in oklab, var(--brand-lime) 8%, transparent), transparent 70%),
-            radial-gradient(65% 18% at 10% 92%, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
+            radial-gradient(60% 22% at 12% 4% in oklch, color-mix(in oklab, var(--brand-sage) 42%, transparent), transparent 70%),
+            radial-gradient(45% 16% at 92% 18% in oklch, color-mix(in oklab, var(--brand-lime) 10%, transparent), transparent 70%),
+            radial-gradient(70% 20% at 20% 42% in oklch, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
+            radial-gradient(55% 18% at 88% 62% in oklch, color-mix(in oklab, var(--brand-sage) 36%, transparent), transparent 70%),
+            radial-gradient(50% 14% at 50% 74% in oklch, color-mix(in oklab, var(--brand-lime) 8%, transparent), transparent 70%),
+            radial-gradient(65% 18% at 10% 92% in oklch, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
             var(--brand-white);
           /* Fade in from white so the hero's white bottom flows straight in: no seam. */
           /* Eased, not linear: a straight ramp starting from zero leaves a

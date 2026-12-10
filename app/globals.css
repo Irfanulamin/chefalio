@@ -373,7 +373,7 @@ body {
 
 .surface-raised {
   background-image: linear-gradient(
-    to bottom,
+    to bottom in oklch,
     transparent 0%,
     color-mix(in oklab, var(--cs-surface-2) 72%, transparent) 11%,
     color-mix(in oklab, var(--cs-surface-2) 72%, transparent) 89%,
@@ -388,12 +388,12 @@ body {
   background-color: var(--cs-surface-2);
   background-image:
     radial-gradient(
-      ellipse 80% 55% at 12% 0%,
+      ellipse 80% 55% at 12% 0% in oklch,
       var(--cs-accent-muted),
       transparent 62%
     ),
     radial-gradient(
-      ellipse 70% 55% at 92% 100%,
+      ellipse 70% 55% at 92% 100% in oklch,
       color-mix(in oklab, var(--primary) 8%, transparent),
       transparent 62%
     );
@@ -407,7 +407,7 @@ body {
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 55% 45% at 50% 0%,
+    ellipse 55% 45% at 50% 0% in oklch,
     var(--cs-accent-muted),
     transparent 70%
   );
@@ -448,7 +448,7 @@ body {
 
 .brand-tile {
   background: linear-gradient(
-    145deg,
+    145deg in oklch,
     var(--cs-surface-1),
     var(--cs-surface-2)
   );
@@ -479,7 +479,7 @@ body {
 .scroll-edge {
   pointer-events: none;
   background: linear-gradient(
-    to bottom,
+    to bottom in oklch,
     color-mix(in oklab, var(--cs-surface-1) 70%, transparent),
     transparent
   );
@@ -598,12 +598,12 @@ body {
   pointer-events: none;
   background-image:
     radial-gradient(
-      ellipse 60% 40% at 0% 0%,
+      ellipse 60% 40% at 0% 0% in oklch,
       color-mix(in oklab, var(--primary) 5%, transparent),
       transparent 62%
     ),
     radial-gradient(
-      ellipse 55% 40% at 100% 8%,
+      ellipse 55% 40% at 100% 8% in oklch,
       color-mix(in oklab, var(--secondary) 4%, transparent),
       transparent 62%
     );
