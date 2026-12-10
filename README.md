@@ -20,6 +20,8 @@ This repo holds the whole project: the Next.js frontend at the root and the Nest
 
 ## Tech stack
 
+**Frontend**
+
 | Area       | Tools                                                |
 | ---------- | ---------------------------------------------------- |
 | Framework  | Next.js 16 (App Router), React 19, TypeScript        |
@@ -29,6 +31,21 @@ This repo holds the whole project: the Next.js frontend at the root and the Nest
 | Charts     | Recharts                                             |
 | Motion     | Framer Motion                                        |
 | Realtime   | socket.io-client                                     |
+
+**Backend** ([`backend/`](backend))
+
+| Area       | Tools                                              |
+| ---------- | -------------------------------------------------- |
+| Framework  | NestJS 11, TypeScript                              |
+| Database   | MongoDB (Atlas) via Mongoose                       |
+| Auth       | JWT in httpOnly cookies, Google OAuth (Passport)   |
+| Payments   | Stripe Checkout and webhooks, with refunds         |
+| Media      | Cloudinary                                         |
+| Email      | Resend                                             |
+| Realtime   | Socket.IO                                          |
+| Validation | class-validator, global ValidationPipe             |
+| Tests      | Jest                                               |
+| Hosting    | Vercel (serverless)                                |
 
 ## Getting started
 
