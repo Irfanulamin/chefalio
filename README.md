@@ -1,6 +1,6 @@
 # Crumb
 
-Your feed, but make it dinner. Follow chefs the way you follow creators: their recipes are free, their cookbooks ship to your door, and 80% of every sale goes to them.
+A creator-economy SaaS for chefs, built as a portfolio demo. Follow chefs the way you follow creators: their recipes are free, their cookbooks ship to your door, and 80% of every sale goes to them.
 
 **Live:** https://crumb.irfanulamin.dev · **API:** https://api.crumb.irfanulamin.dev
 
