@@ -1,791 +1,253 @@
-"use client";
+import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+import { CONTAINER, H2, HEAD_GAP, SECTION_Y } from "./section";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "framer-motion";
-import {
-  BookOpenIcon,
-  CheckIcon,
-  ClockIcon,
-  CookingPotIcon,
-  CurrencyDollarIcon,
-  MagnifyingGlassIcon,
-  TrendUpIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
-import { POP, POP_TRANSITION, SPRING } from "./motion";
-import { SectionHeading } from "./shared/SectionHeading";
-import { useStaged } from "./shared/useStaged";
-import { cld, COOKBOOKS, DISHES } from "./imagery";
+/**
+ * How it works: three steps, each with a tiny live slice of the product
+ * instead of an icon. Find it types a search, Cook it ticks off
+ * ingredients, Sell it splits a sale 80/20. Pure CSS loops (transform,
+ * opacity, clip) on small elements, so they cost next to nothing; with
+ * reduced motion each one rests on its finished state.
+ */
 
 const STEPS = [
-  {
-    icon: MagnifyingGlassIcon,
-    title: "Discover",
-    body: "Search by ingredient, cuisine, diet, or time. Every result belongs to a chef whose work you can trace back to a real kitchen.",
-  },
-  {
-    icon: CookingPotIcon,
-    title: "Cook",
-    body: "Full instructions with prep time and difficulty called out before you start, not buried three scrolls down. Save the ones that land.",
-  },
-  {
-    icon: BookOpenIcon,
-    title: "Publish",
-    body: "Approved chefs upload recipes and bundle them into cookbooks, priced however they want. No gatekeeper taking the pen.",
-  },
-  {
-    icon: CurrencyDollarIcon,
-    title: "Earn",
-    body: "Cookbooks sell directly to the people cooking from them. Orders and payouts land in your dashboard the same week.",
-  },
+  { n: "01", title: "Find it.", line: "Search recipes by name, tag or chef. All free.", Demo: FindDemo },
+  { n: "02", title: "Cook it.", line: "Ingredients first, steps in order, zero backstory.", Demo: CookDemo },
+  { n: "03", title: "Sell it.", line: "Chefs bundle recipes into a printed cookbook and keep 80%.", Demo: SellDemo },
 ];
 
-const INSET: React.CSSProperties = {
-  backgroundColor: "var(--cs-surface-1)",
-  border: "1px solid var(--cs-border-subtle)",
-};
+/* ── Demos ─────────────────────────────────────────────────────────── */
 
-/**
- * Long enough to outlast the crossfade between two step visuals, so the
- * outgoing panel resets after it is out of sight rather than visibly playing
- * itself backwards on the way out.
- */
-const RESET_HOLD = 500;
-
-// ─── Step visuals ────────────────────────────────────────────────────────────
-
-const QUERY = "lamb, under 80 min";
-const RESULTS = [DISHES[1], DISHES[6], DISHES[9]];
-
-/**
- * Step 1 — the query types itself and the results land under it one at a
- * time, which is what "search" looks like when it is happening rather than
- * when it is finished.
- */
-function DiscoverVisual({ active }: { active: boolean }) {
-  const { count: typed, reduce } = useStaged(active, QUERY.length, {
-    start: 180,
-    step: 42,
-    jitter: 26,
-    resetDelay: RESET_HOLD,
-  });
-  const { count: shown } = useStaged(active, RESULTS.length, {
-    start: 180 + QUERY.length * 42 + 220,
-    step: 170,
-    resetDelay: RESET_HOLD,
-  });
-
+function FindDemo() {
   return (
-    <div className="space-y-2.5">
+    <div className="w-full max-w-[280px]">
       <div
-        className="flex items-center gap-2 rounded-xl px-3 py-2.5"
-        style={INSET}
+        className="flex h-11 items-center gap-2.5 rounded-full px-4"
+        style={{ background: "var(--brand-white)", border: "1px solid var(--cs-border-default)" }}
       >
-        <MagnifyingGlassIcon size={14} style={{ color: "var(--cs-text-tertiary)" }} />
-        {/* Reserve the full string so the row never reflows mid-type. */}
-        <span className="relative min-w-0 flex-1">
-          <span className="type-caption invisible" aria-hidden>
-            {QUERY}
-          </span>
-          <span
-            className="type-caption absolute inset-0 truncate"
-            style={{ color: "var(--cs-text-primary)" }}
-          >
-            {QUERY.slice(0, typed)}
-            <motion.span
-              aria-hidden
-              className="ml-0.5 inline-block h-3.5 w-px align-middle"
-              style={{ backgroundColor: "var(--cs-accent-text)" }}
-              animate={
-                reduce || typed >= QUERY.length
-                  ? { opacity: 0 }
-                  : { opacity: [1, 1, 0, 0] }
-              }
-              transition={
-                typed < QUERY.length
-                  ? { duration: 0.9, repeat: Infinity, ease: "linear" }
-                  : { duration: 0.3, delay: 0.3 }
-              }
-            />
-          </span>
+        <MagnifyingGlassIcon size={16} style={{ color: "var(--cs-text-tertiary)" }} />
+        <span className="hiw-type text-[14px]" style={{ color: "var(--cs-text-primary)" }}>
+          creamy pad thai
         </span>
       </div>
-
-      {RESULTS.map((r, i) => (
-        <motion.div
-          key={r.id}
-          className="flex items-center gap-3 rounded-xl p-2.5"
-          style={INSET}
-          initial={false}
-          animate={{
-            opacity: i < shown ? 1 : 0,
-            y: reduce ? 0 : i < shown ? 0 : 10,
-          }}
-          transition={SPRING.default}
-        >
-          <div
-            className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg"
-            style={{ backgroundColor: "var(--cs-surface-3)" }}
+      <ul className="mt-2.5 space-y-1.5">
+        {["78%", "62%", "70%"].map((w, i) => (
+          <li
+            key={i}
+            className="hiw-result flex items-center gap-3 rounded-xl p-2"
+            style={{ background: "var(--brand-white)", ["--i" as string]: i }}
           >
-            <Image
-              src={cld(r.id, { w: 80, h: 80 })}
-              alt=""
-              fill
-              sizes="40px"
-              className="object-cover"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p
-              className="type-caption truncate font-medium"
-              style={{ color: "var(--cs-text-primary)" }}
-            >
-              {r.name}
-            </p>
-            <p className="type-micro" style={{ color: "var(--cs-text-tertiary)" }}>
-              {r.time} · {r.chef}
-            </p>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-const COOK_STEPS = [
-  "Sear the chicken, 6 min a side",
-  "Bloom the spices in ghee",
-  "Add tomatoes, simmer 18 min",
-  "Finish with ginger and chilli",
-];
-
-/**
- * Step 2 — the method ticks itself off, which is the one thing a recipe
- * card can show that a photograph of the finished dish cannot.
- */
-function CookVisual({ active }: { active: boolean }) {
-  const { count, reduce } = useStaged(active, COOK_STEPS.length, {
-    start: 320,
-    step: 520,
-    resetDelay: RESET_HOLD,
-  });
-
-  return (
-    <div className="space-y-2.5">
-      <div className="flex gap-2">
-        {[
-          { label: "Prep", value: "10 min" },
-          { label: "Cook", value: "22 min" },
-          { label: "Level", value: "Easy" },
-        ].map((m) => (
-          <div key={m.label} className="flex-1 rounded-xl p-2.5" style={INSET}>
-            <p className="type-micro" style={{ color: "var(--cs-text-tertiary)" }}>
-              {m.label}
-            </p>
-            <p
-              className="type-caption mt-0.5 font-semibold"
-              style={{ color: "var(--cs-text-primary)" }}
-            >
-              {m.value}
-            </p>
-          </div>
+            <span className="size-7 shrink-0 rounded-md" style={{ background: "var(--brand-sage)" }} />
+            <span className="flex-1 space-y-1.5">
+              <span className="block h-2 rounded-full" style={{ width: w, background: "var(--cs-border-default)" }} />
+              <span className="block h-2 w-1/3 rounded-full" style={{ background: "var(--cs-border-subtle)" }} />
+            </span>
+          </li>
         ))}
-      </div>
-
-      {COOK_STEPS.map((text, i) => {
-        const done = i < count;
-        const current = i === count;
-        return (
-          <div
-            key={text}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5"
-            style={INSET}
-          >
-            <motion.span
-              className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[9px] font-bold"
-              initial={false}
-              animate={{
-                backgroundColor: done
-                  ? "var(--cs-check-fill)"
-                  : "var(--cs-surface-2)",
-                borderColor: done
-                  ? "var(--cs-check-edge)"
-                  : "var(--cs-border-default)",
-                scale: reduce || !done ? 1 : POP,
-              }}
-              transition={{ ...SPRING.snappy, scale: POP_TRANSITION }}
-              style={{ borderWidth: 1, borderStyle: "solid" }}
-            >
-              {done ? (
-                <CheckIcon
-                  size={9}
-                  weight="bold"
-                  style={{ color: "var(--cs-check-mark)" }}
-                />
-              ) : (
-                <span style={{ color: "var(--cs-text-tertiary)" }}>{i + 1}</span>
-              )}
-            </motion.span>
-            <motion.span
-              className="type-caption truncate"
-              initial={false}
-              animate={{
-                color: done
-                  ? "var(--cs-text-tertiary)"
-                  : "var(--cs-text-primary)",
-              }}
-              transition={SPRING.snappy}
-              style={{ textDecoration: done ? "line-through" : "none" }}
-            >
-              {text}
-            </motion.span>
-            {/* The clock marks the step being worked on right now, so it
-                travels down the list instead of sitting on a fixed row. */}
-            {current && (
-              <motion.span
-                className="ml-auto shrink-0"
-                initial={reduce ? false : { opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={SPRING.snappy}
-              >
-                <ClockIcon size={13} style={{ color: "var(--cs-accent-text)" }} />
-              </motion.span>
-            )}
-          </div>
-        );
-      })}
+      </ul>
     </div>
   );
 }
 
-const BOOK_RECIPES = [DISHES[0].name, DISHES[3].name, DISHES[7].name];
-
-/** Step 3 — recipes drop into the cookbook one at a time. */
-function PublishRows({ active }: { active: boolean }) {
-  const { count, reduce } = useStaged(active, BOOK_RECIPES.length, {
-    start: 420,
-    step: 380,
-    resetDelay: RESET_HOLD,
-  });
-
+function CookDemo() {
   return (
-    <>
-      {BOOK_RECIPES.map((r, i) => {
-        const added = i < count;
-        return (
-          <motion.div
-            key={r}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5"
-            style={INSET}
-            initial={false}
-            animate={{
-              opacity: added ? 1 : 0.35,
-              y: reduce ? 0 : added ? 0 : 8,
-            }}
-            transition={SPRING.default}
+    <ul className="w-full max-w-[280px] space-y-2">
+      {["200 g rice noodles", "2 eggs, beaten", "1 lime, juiced"].map((item, i) => (
+        <li
+          key={item}
+          className="hiw-step flex items-center gap-3 rounded-2xl px-3.5 py-3"
+          style={{ background: "var(--brand-white)", ["--i" as string]: i }}
+        >
+          <span
+            className="relative flex size-5 shrink-0 items-center justify-center rounded-full"
+            style={{ border: "1.5px solid var(--cs-border-default)" }}
           >
-            <motion.span
-              className="grid h-5 w-5 shrink-0 place-items-center rounded-md"
-              initial={false}
-              animate={{
-                backgroundColor: added
-                  ? "var(--cs-accent-muted)"
-                  : "var(--cs-surface-2)",
-                scale: reduce || !added ? 1 : POP,
-              }}
-              transition={{ ...SPRING.snappy, scale: POP_TRANSITION }}
-            >
-              <CheckIcon
-                size={9}
-                weight="bold"
-                style={{
-                  color: added
-                    ? "var(--cs-accent-text)"
-                    : "var(--cs-text-tertiary)",
-                }}
-              />
-            </motion.span>
             <span
-              className="type-caption truncate"
-              style={{ color: "var(--cs-text-primary)" }}
+              className="hiw-tick absolute inset-[-1.5px] flex items-center justify-center rounded-full"
+              style={{ background: "var(--brand-forest)", color: "var(--brand-white)" }}
             >
-              {r}
+              <CheckIcon size={11} weight="bold" />
             </span>
-            <motion.span
-              className="type-micro ml-auto"
-              style={{ color: "var(--cs-text-tertiary)" }}
-              initial={false}
-              animate={{ opacity: added ? 1 : 0 }}
-              transition={SPRING.snappy}
-            >
-              Added
-            </motion.span>
-          </motion.div>
-        );
-      })}
-    </>
+          </span>
+          <span className="hiw-item relative text-[14px]" style={{ color: "var(--cs-text-primary)" }}>
+            {item}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function StepVisual({ index, active }: { index: number; active: boolean }) {
-  if (index === 0) {
-    return <DiscoverVisual active={active} />;
-  }
-
-  if (index === 1) {
-    return <CookVisual active={active} />;
-  }
-
-  if (index === 2) {
-    return (
-      <div className="space-y-2.5">
-        <div className="rounded-xl p-3" style={INSET}>
-          <p className="type-micro" style={{ color: "var(--cs-text-tertiary)" }}>
-            Cookbook title
-          </p>
-          <p
-            className="type-subheading mt-1"
-            style={{ color: "var(--cs-text-primary)" }}
-          >
-            {COOKBOOKS[0].title}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
-            <span
-              className="type-micro rounded-full px-2 py-1 font-semibold"
-              style={{
-                backgroundColor: "var(--cs-accent-muted)",
-                color: "var(--cs-accent-text)",
-              }}
-            >
-              12 recipes
-            </span>
-            <span
-              className="type-micro rounded-full px-2 py-1 font-semibold"
-              style={{
-                backgroundColor: "var(--cs-surface-2)",
-                color: "var(--cs-text-secondary)",
-              }}
-            >
-              Your price · $24
-            </span>
-          </div>
-        </div>
-        <PublishRows active={active} />
-      </div>
-    );
-  }
-
-  return <EarnVisual active={active} />;
-}
-
-const BARS = [38, 52, 44, 68, 82, 100];
-const PAYOUT = 1284;
-
-/**
- * Step 4 — the payout counts up and the weeks grow in, so the number reads
- * as something that accumulated rather than a figure that was always there.
- */
-function EarnVisual({ active }: { active: boolean }) {
-  const reduce = useReducedMotion();
-  const [paid, setPaid] = useState(reduce ? PAYOUT : 0);
-  /** Mirrors `paid` without reading state in the effect, so re-entering
-   *  mid-count resumes from where the number actually is. */
-  const paidRef = useRef(reduce ? PAYOUT : 0);
-
-  // Always animates toward the target — including back down to zero on the
-  // way out — so nothing sets state synchronously during the effect.
-  useEffect(() => {
-    if (reduce) return;
-    const controls = animate(paidRef.current, active ? PAYOUT : 0, {
-      duration: active ? 0.9 : 0.25,
-      // Counting back down is a reset, not an animation — hold it until the
-      // panel has faded so it happens off screen.
-      delay: active ? 0.3 : RESET_HOLD / 1000,
-      ease: "easeOut",
-      onUpdate: (v) => {
-        paidRef.current = v;
-        setPaid(v);
-      },
-    });
-    return () => controls.stop();
-  }, [active, reduce]);
-
+function SellDemo() {
   return (
-    <div className="space-y-2.5">
-      <div
-        className="rounded-xl p-4"
-        style={{
-          background:
-            "linear-gradient(150deg, color-mix(in oklab, var(--primary) 70%, transparent), color-mix(in oklab, var(--accent) 90%, transparent))",
-        }}
-      >
-        <p className="type-micro font-semibold" style={{ color: "#12200a" }}>
-          Payout · this week
-        </p>
-        <p
-          className="mt-1 text-3xl font-bold tabular-nums"
-          style={{ color: "#12200a", letterSpacing: "-0.035em" }}
-        >
-          {paid.toLocaleString("en-US", {
-            style: "currency",
-            currency: "USD",
-          })}
-        </p>
-        <p className="type-micro mt-1" style={{ color: "rgba(18,32,10,0.7)" }}>
-          52 cookbooks sold · 4 titles
-        </p>
-      </div>
-
-      <div className="rounded-xl p-3" style={INSET}>
-        <div className="flex items-center justify-between">
-          <p className="type-micro" style={{ color: "var(--cs-text-tertiary)" }}>
-            Last 6 weeks
-          </p>
-          <span
-            className="type-micro inline-flex items-center gap-0.5 font-bold"
-            style={{ color: "var(--cs-accent-text)" }}
-          >
-            <TrendUpIcon size={10} weight="bold" /> 24%
+    <div className="relative w-full max-w-[280px]">
+      <div className="rounded-2xl p-4" style={{ background: "var(--brand-white)" }}>
+        <div className="flex items-baseline justify-between">
+          <span className="text-[13px]" style={{ color: "var(--cs-text-tertiary)" }}>
+            Cookbook sold
+          </span>
+          <span className="text-[13px] tabular-nums" style={{ color: "var(--cs-text-tertiary)" }}>
+            $30.00
           </span>
         </div>
-        <div className="mt-3 flex h-16 items-end gap-1.5">
-          {BARS.map((h, i) => (
-            <motion.div
-              key={i}
-              className="flex-1 origin-bottom rounded-t"
-              style={{
-                height: `${h}%`,
-                backgroundColor:
-                  i === 5
-                    ? "var(--primary)"
-                    : "color-mix(in oklab, var(--primary) 35%, transparent)",
-              }}
-              initial={false}
-              /* scaleY rather than height: it stays on the compositor, so
-                 six bars growing at once cost one layer transform each
-                 instead of six layout passes. */
-              animate={{ scaleY: reduce ? 1 : active ? 1 : 0.05 }}
-              transition={{
-                ...SPRING.default,
-                delay: active ? i * 0.06 : RESET_HOLD / 1000,
-              }}
-            />
+        <p className="mt-1 text-[15px] font-medium" style={{ color: "var(--cs-text-primary)" }}>
+          Weeknight Noodles
+        </p>
+        <div className="mt-4 flex h-2.5 gap-[3px] overflow-hidden rounded-full">
+          <span className="hiw-bar block h-full w-[80%] rounded-full" style={{ background: "var(--brand-forest)" }} />
+          <span className="block h-full flex-1 rounded-full" style={{ background: "var(--brand-sage)" }} />
+        </div>
+        <div className="mt-2.5 flex justify-between text-[12px] tabular-nums">
+          <span style={{ color: "var(--cs-text-primary)" }}>You keep $24.00</span>
+          <span style={{ color: "var(--cs-text-tertiary)" }}>Fee $6.00</span>
+        </div>
+      </div>
+      <span
+        className="hiw-toast absolute -top-3 right-3 rounded-full px-3 py-1 text-[12px] font-medium tabular-nums"
+        style={{ background: "var(--brand-lime)", color: "var(--brand-ink)" }}
+      >
+        +$24.00
+      </span>
+    </div>
+  );
+}
+
+/* ── Section ───────────────────────────────────────────────────────── */
+
+export function HowItWorks() {
+  return (
+    <section id="how-it-works" className={SECTION_Y}>
+      <div className={CONTAINER}>
+        <h2
+          className="font-semibold"
+          style={H2}
+        >
+          Three steps. That&rsquo;s it.
+        </h2>
+
+        <div className={`${HEAD_GAP} grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-6`}>
+          {STEPS.map(({ n, title, line, Demo }) => (
+            <div key={title}>
+              <div
+                aria-hidden
+                className="flex h-[260px] items-center justify-center rounded-[28px] p-6"
+                style={{ background: "var(--brand-mist)", border: "1px solid var(--cs-border-subtle)" }}
+              >
+                <Demo />
+              </div>
+              <div className="mt-7 flex items-baseline gap-3">
+                <span className="text-[13px] tabular-nums" style={{ color: "var(--cs-text-tertiary)" }}>
+                  {n}
+                </span>
+                <h3
+                  className="font-semibold"
+                  style={{
+                    color: "var(--cs-text-primary)",
+                    fontSize: "clamp(1.5rem, 2.2vw, 1.875rem)",
+                    letterSpacing: "-0.035em",
+                    lineHeight: 1.1,
+                  }}
+                >
+                  {title}
+                </h3>
+              </div>
+              <p className="mt-3 max-w-[32ch] text-base md:text-lg" style={{ color: "var(--cs-text-secondary)" }}>
+                {line}
+              </p>
+            </div>
           ))}
         </div>
       </div>
 
-      {[
-        { name: COOKBOOKS[0].title, value: "$624" },
-        { name: COOKBOOKS[1].title, value: "$416" },
-      ].map((row) => (
-        <div
-          key={row.name}
-          className="flex items-center justify-between rounded-xl px-3 py-2.5"
-          style={INSET}
-        >
-          <span className="type-caption truncate" style={{ color: "var(--cs-text-primary)" }}>
-            {row.name}
-          </span>
-          <span
-            className="type-caption font-semibold tabular-nums"
-            style={{ color: "var(--cs-text-primary)" }}
-          >
-            {row.value}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
+      <style>{`
+        /* Every loop is 8s so the three demos breathe together. */
+        .hiw-type {
+          display: inline-block;
+          overflow: hidden;
+          white-space: nowrap;
+          border-right: 1.5px solid var(--brand-forest);
+          padding-right: 2px;
+          animation: hiw-type 8s steps(15, end) infinite, hiw-caret 0.9s step-end infinite;
+        }
+        @keyframes hiw-type {
+          0%, 6% { max-width: 0; }
+          30%, 86% { max-width: 9.5em; }
+          94%, 100% { max-width: 0; }
+        }
+        @keyframes hiw-caret { 50% { border-color: transparent; } }
 
-// ─── Step ────────────────────────────────────────────────────────────────────
+        .hiw-result {
+          opacity: 0;
+          animation: hiw-result 8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+          animation-delay: calc(var(--i) * 0.12s);
+        }
+        @keyframes hiw-result {
+          0%, 32% { opacity: 0; transform: translateY(8px); }
+          40%, 84% { opacity: 1; transform: none; }
+          92%, 100% { opacity: 0; transform: translateY(-4px); }
+        }
 
-function Step({
-  step,
-  index,
-  isActive,
-  runVisual,
-}: {
-  step: (typeof STEPS)[number];
-  index: number;
-  isActive: boolean;
-  /** Whether this step's demo should be playing right now. */
-  runVisual: boolean;
-}) {
-  const Icon = step.icon;
+        .hiw-tick {
+          transform: scale(0);
+          animation: hiw-tick 8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+          animation-delay: calc(var(--i) * 0.9s);
+        }
+        @keyframes hiw-tick {
+          0%, 12% { transform: scale(0); }
+          17%, 82% { transform: scale(1); }
+          88%, 100% { transform: scale(0); }
+        }
+        .hiw-step { animation: hiw-dim 8s ease infinite; animation-delay: calc(var(--i) * 0.9s); }
+        @keyframes hiw-dim {
+          0%, 14% { opacity: 1; }
+          20%, 82% { opacity: 0.55; }
+          88%, 100% { opacity: 1; }
+        }
+        .hiw-item::after {
+          content: "";
+          position: absolute;
+          left: 0; right: 0; top: 50%;
+          height: 1px;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left center;
+          animation: hiw-strike 8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        }
+        .hiw-step .hiw-item::after { animation-delay: calc(var(--i) * 0.9s); }
+        @keyframes hiw-strike {
+          0%, 14% { transform: scaleX(0); }
+          22%, 82% { transform: scaleX(1); }
+          88%, 100% { transform: scaleX(0); transform-origin: right center; }
+        }
 
-  return (
-    // Each step owns close to a full screen of scrolling. The demo on the
-    // left takes a couple of seconds to play out, and at the old 62svh a
-    // normal scroll swept past the punchline before it landed — the whole
-    // point of the sticky column is that you get to watch one finish before
-    // the next arrives.
-    <div className="flex flex-col lg:min-h-[92svh] lg:py-10">
-      <motion.div
-        animate={{ opacity: isActive ? 1 : 0.45 }}
-        transition={SPRING.default}
-        // flex-1 so the icon column stretches the whole step, which is what
-        // lets the trail actually reach the next marker instead of stopping
-        // at the bottom of the paragraph.
-        className="flex flex-1 gap-4"
-      >
-        <div className="flex flex-col items-center">
-          {/* Same rule as `.brand-tile`: the marker is furniture, so the
-              active state is carried by a tinted surface and a coloured
-              glyph rather than a solid lime slab with a black icon on it. */}
-          <motion.span
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl"
-            animate={{
-              backgroundColor: isActive
-                ? "var(--cs-accent-muted)"
-                : "var(--cs-surface-1)",
-              borderColor: isActive
-                ? "color-mix(in oklab, var(--primary) 40%, transparent)"
-                : "var(--cs-border-default)",
-            }}
-            transition={SPRING.default}
-            style={{ borderWidth: 1, borderStyle: "solid" }}
-          >
-            <Icon
-              size={19}
-              weight={isActive ? "fill" : "regular"}
-              style={{
-                color: isActive
-                  ? "var(--cs-accent-text)"
-                  : "var(--cs-text-tertiary)",
-              }}
-            />
-          </motion.span>
-          {/* The trail runs under every step, including the last. On the
-              final one it fades out instead of stopping dead — the sequence
-              ends, it doesn't get cut off. */}
-          <span
-            aria-hidden
-            className={index === STEPS.length - 1 ? "mt-2 h-16 w-px" : "mt-2 w-px flex-1"}
-            style={{
-              background:
-                index === STEPS.length - 1
-                  ? "linear-gradient(to bottom, var(--cs-border-default), transparent)"
-                  : "var(--cs-border-default)",
-              minHeight: 40,
-            }}
-          />
-        </div>
+        .hiw-bar {
+          transform-origin: left center;
+          animation: hiw-bar 8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+        }
+        @keyframes hiw-bar {
+          0%, 10% { transform: scaleX(0); }
+          32%, 86% { transform: scaleX(1); }
+          94%, 100% { transform: scaleX(0); }
+        }
+        .hiw-toast {
+          opacity: 0;
+          animation: hiw-toast 8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+        }
+        @keyframes hiw-toast {
+          0%, 32% { opacity: 0; transform: translateY(6px) scale(0.9); }
+          38%, 84% { opacity: 1; transform: none; }
+          90%, 100% { opacity: 0; transform: translateY(-4px); }
+        }
 
-        <div className="pb-10 lg:pb-0">
-          <span
-            className="type-label"
-            style={{ color: "var(--cs-accent-text)" }}
-          >
-            Step {index + 1}
-          </span>
-          <h3
-            className="type-heading mt-2"
-            style={{ color: "var(--cs-text-primary)" }}
-          >
-            {step.title}
-          </h3>
-          <p
-            className="type-body mt-3 max-w-md"
-            style={{ color: "var(--cs-text-secondary)" }}
-          >
-            {step.body}
-          </p>
-
-          {/* Mobile has no room for a sticky column, so the visual travels
-              with its own step instead. */}
-          <div
-            className="mt-6 rounded-3xl p-4 lg:hidden"
-            style={{
-              backgroundColor: "var(--cs-surface-3)",
-              border: "1px solid var(--cs-border-subtle)",
-            }}
-          >
-            {/* Same rule as the sticky column: this one runs when its own
-                step is the current one and the section is on screen, not
-                from mount. */}
-            <StepVisual index={index} active={runVisual} />
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-// ─── Section ─────────────────────────────────────────────────────────────────
-
-export const HowItWorks = () => {
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-  const stepsRef = useRef<HTMLDivElement>(null);
-
-  /**
-   * Which step owns the sticky panel: whichever one's midpoint is nearest
-   * the middle of the viewport.
-   *
-   * This used to be an `IntersectionObserver` band per step — a step became
-   * active by *crossing* a 10% strip. Crossings can be missed. Flick the
-   * wheel, drag the scrollbar, or hit a hash link and a step can pass
-   * through the strip entirely between two observer callbacks, so the event
-   * never fires and the panel sits on the wrong visual until you scroll back
-   * through it. It was intermittent precisely because it depended on scroll
-   * *speed* rather than scroll *position*.
-   *
-   * Nearest-to-centre is a pure function of where the page currently is, so
-   * there is no event to miss: however you arrive at an offset, the answer
-   * is the same, and every step between here and there is skipped rather
-   * than half-applied.
-   */
-  const pickActive = useCallback(() => {
-    const el = stepsRef.current;
-    if (!el) return;
-
-    const middle = window.innerHeight / 2;
-    let nearest = 0;
-    let shortest = Infinity;
-
-    Array.from(el.children).forEach((child, i) => {
-      const box = (child as HTMLElement).getBoundingClientRect();
-      const distance = Math.abs(box.top + box.height / 2 - middle);
-      if (distance < shortest) {
-        shortest = distance;
-        nearest = i;
-      }
-    });
-
-    setActive((current) => (current === nearest ? current : nearest));
-  }, []);
-
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", pickActive);
-
-  // Also settle on the right step for wherever the page already is — a
-  // reload partway down, or a `#how-it-works` link, produces no scroll event
-  // at all.
-  // On the next frame rather than in the effect body: the measurement needs
-  // a laid-out DOM anyway, and reading it synchronously here would set state
-  // during the effect and cascade a second render.
-  useEffect(() => {
-    const frame = requestAnimationFrame(pickActive);
-    window.addEventListener("resize", pickActive);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", pickActive);
-    };
-  }, [pickActive]);
-
-  /**
-   * Step 1 is active from mount, and the sticky column mounts all four
-   * visuals at once — so the query used to type itself out on page load,
-   * three screens above where anyone could see it. Arriving at the section
-   * meant arriving after the demo had finished, which is exactly what makes
-   * a live sequence read as a flat screenshot.
-   *
-   * Nothing runs until the section is genuinely on screen.
-   */
-  const onScreen = useInView(sectionRef, { amount: 0.2 });
-
-  return (
-    <section
-      ref={sectionRef}
-      id="how-it-works"
-      className="surface-base relative py-24 md:py-32"
-    >
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <SectionHeading
-          eyebrow="How it works"
-          title="From a weeknight recipe to a living"
-          lede="The same platform, followed all the way through — from the search box to the payout."
-        />
-
-        <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
-          {/* Sticky visual. All four are mounted in one grid cell, so the
-              frame's height is fixed at the tallest and nothing reflows as
-              you scroll from step to step. */}
-          {/* The panel used to pin at `top-28`, which parked it against the
-              header for the whole scroll while the steps ran past it lower
-              down — you had to look up and away from what you were reading.
-              The sticky box is now exactly one viewport tall with the panel
-              centred inside it, so the visual sits level with the step it
-              belongs to. */}
-          <div className="hidden lg:block">
-            <div className="sticky top-0 flex h-svh flex-col justify-center">
-              <div
-                className="grid rounded-3xl p-5"
-                style={{
-                  backgroundColor: "var(--cs-surface-3)",
-                  border: "1px solid var(--cs-border-subtle)",
-                  boxShadow: "var(--cs-shadow-card)",
-                  gridTemplateAreas: '"stack"',
-                }}
-              >
-                {STEPS.map((_, i) => (
-                  <motion.div
-                    key={i}
-                    aria-hidden={i !== active}
-                    inert={i !== active}
-                    style={{ gridArea: "stack" }}
-                    initial={false}
-                    animate={{
-                      opacity: i === active ? 1 : 0,
-                      // Steps are ordered, so an inactive one waits just
-                      // off the axis it will arrive along.
-                      y: reduce ? 0 : i === active ? 0 : i < active ? -14 : 14,
-                    }}
-                    transition={SPRING.default}
-                    className={i === active ? "" : "pointer-events-none"}
-                  >
-                    <StepVisual index={i} active={onScreen && i === active} />
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Progress pips — where am I, how much is left. */}
-              <div className="mt-5 flex items-center justify-center gap-2">
-                {STEPS.map((s, i) => (
-                  <motion.span
-                    key={s.title}
-                    className="h-1.5 rounded-full"
-                    initial={false}
-                    animate={{
-                      width: i === active ? 26 : 6,
-                      backgroundColor:
-                        i === active
-                          ? "var(--primary)"
-                          : "var(--cs-border-default)",
-                    }}
-                    transition={SPRING.default}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Children are measured positionally by `pickActive`, so this
-              element's direct children must stay one-per-step. */}
-          <div ref={stepsRef}>
-            {STEPS.map((step, i) => (
-              <Step
-                key={step.title}
-                step={step}
-                index={i}
-                isActive={i === active}
-                runVisual={onScreen && i === active}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
+        @media (prefers-reduced-motion: reduce) {
+          .hiw-type, .hiw-result, .hiw-tick, .hiw-step, .hiw-item::after, .hiw-bar, .hiw-toast { animation: none; }
+          .hiw-type { max-width: none; border-right-color: transparent; }
+          .hiw-result, .hiw-toast { opacity: 1; }
+          .hiw-tick, .hiw-item::after { transform: none; }
+          .hiw-step { opacity: 0.55; }
+        }
+      `}</style>
     </section>
   );
-};
+}
 
 export default HowItWorks;

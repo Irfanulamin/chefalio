@@ -11,13 +11,9 @@ import {
   PathIcon,
   QuestionIcon,
   SignOutIcon,
-  SparkleIcon,
-  TagIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion } from "framer-motion";
-import { ToggleThemeButton } from "./ToggleThemeButton";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -42,9 +38,7 @@ const NAV_LINKS = [
 // item should say what's behind it, not sit under a vague umbrella.
 const GUEST_LINKS = [
   { label: "Who it's for", href: "/#personas", icon: UsersThreeIcon },
-  { label: "Features", href: "/#features", icon: SparkleIcon },
   { label: "How it works", href: "/#how-it-works", icon: PathIcon },
-  { label: "Pricing", href: "/#pricing", icon: TagIcon },
   { label: "FAQ", href: "/#faq", icon: QuestionIcon },
 ] as const;
 
@@ -111,17 +105,9 @@ export const Header = () => {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="type-caption rounded-full px-3 py-1.5 font-medium transition-colors duration-150"
-                  style={{ color: "var(--cs-text-secondary)" }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = "var(--cs-text-primary)";
-                    e.currentTarget.style.backgroundColor =
-                      "var(--cs-accent-muted)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = "var(--cs-text-secondary)";
-                    e.currentTarget.style.backgroundColor = "transparent";
-                  }}
+                  // Ink, not the 64% grey: over the sage hero and the blurred
+                  // pill, grey reads washed out. Hover goes forest.
+                  className="rounded-full px-3 py-1.5 text-[15px] text-[var(--cs-text-primary)] transition-colors duration-150 hover:bg-[var(--cs-accent-muted)] hover:text-[var(--brand-forest)]"
                 >
                   {link.label}
                 </Link>
@@ -130,7 +116,6 @@ export const Header = () => {
           )}
 
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            <ToggleThemeButton />
             {user ? (
               <>
                 <NotificationBell />
@@ -159,7 +144,6 @@ export const Header = () => {
 
           {/* Mobile */}
           <div className="flex items-center gap-1.5 lg:hidden">
-            <ToggleThemeButton />
             {!isLoading && user && (
               <>
                 <NotificationBell />

@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
-import { DM_Sans, Pinyon_Script } from "next/font/google";
+import { Caveat, Geist, Pinyon_Script } from "next/font/google";
 import "./globals.css";
 
 import { twMerge } from "tailwind-merge";
 import { MainLayoutProvider } from "../components/providers/MainLayoutProvider";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
 const pinyonScript = Pinyon_Script({
   variable: "--font-pinyon",
   weight: "400",
+  subsets: ["latin"],
+});
+
+// Handwriting, used for the signature on the sign-up member card.
+const caveat = Caveat({
+  variable: "--font-caveat-src",
+  weight: "500",
   subsets: ["latin"],
 });
 
@@ -101,7 +108,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={twMerge(pinyonScript.variable, dmSans.variable, "antialiased")}
+      className={twMerge(pinyonScript.variable, caveat.variable, geist.variable, "antialiased")}
       suppressHydrationWarning
     >
       <head>

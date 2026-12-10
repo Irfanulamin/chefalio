@@ -10,27 +10,10 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 
 /**
- * The auth form's input.
- *
- * The five auth screens were built out of the generic `FormField`, which
- * renders the shadcn `Input`: a 48px box with a small radius, a
- * `border-input` hairline and error text in raw `text-red-500`. Dropped
- * into the auth card above the submit button, it read as a component
- * borrowed from somewhere else — different radius, different border
- * language, different red.
- *
- * This is the same control drawn in the auth screen's own vocabulary: the
- * card's radius family, the `--cs-*` tokens both themes already define,
- * and the focus treatment used everywhere else in the product.
- *
- * It also fixes two things the generic field got wrong here:
- *
- * - **Password reveal is a real button.** It was styled with `onMouseEnter`
- *   handlers writing inline colours, so it had no keyboard hover state and
- *   no focus ring at all.
- * - **Errors are announced.** `aria-describedby` ties the message to the
- *   input and `role="alert"` speaks it, instead of leaving a red sentence
- *   that only sighted users ever learn about.
+ * The auth form's input, in the landing page's vocabulary: white, rounded,
+ * forest border and a soft lime ring on focus. The password reveal is a
+ * real button with a focus ring, and errors are tied to the input with
+ * aria-describedby and announced with role="alert".
  */
 export function AuthField({
   form,
@@ -72,8 +55,8 @@ export function AuthField({
           <div className="space-y-1.5">
             <label
               htmlFor={id}
-              className="type-caption block font-medium"
-              style={{ color: "var(--cs-text-secondary)" }}
+              className="block text-[14px] font-medium"
+              style={{ color: "var(--cs-text-primary)" }}
             >
               {label}
             </label>
@@ -100,10 +83,10 @@ export function AuthField({
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? errorId : undefined}
                 className={[
-                  "h-12 w-full rounded-lg text-[0.9375rem] outline-none",
+                  "h-12 w-full rounded-2xl text-[15px] outline-none",
                   "transition-[border-color,box-shadow,background-color] duration-150",
                   "placeholder:text-[var(--cs-text-tertiary)]",
-                  "focus:border-[var(--primary)] focus:shadow-[0_0_0_3px_var(--cs-focus-ring)]",
+                  "focus:border-[var(--brand-forest)] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-lime)_30%,transparent)]",
                   FieldIcon ? "pl-10" : "pl-4",
                   isPassword ? "pr-12" : "pr-4",
                 ].join(" ")}
@@ -111,7 +94,7 @@ export function AuthField({
                   border: `1px solid ${
                     invalid ? "var(--cs-danger-fg)" : "var(--cs-border-default)"
                   }`,
-                  backgroundColor: "var(--cs-surface-1)",
+                  backgroundColor: "var(--brand-white)",
                   color: "var(--cs-text-primary)",
                 }}
               />
@@ -122,7 +105,7 @@ export function AuthField({
                   onClick={() => setReveal((v) => !v)}
                   aria-label={reveal ? "Hide password" : "Show password"}
                   aria-pressed={reveal}
-                  className="focus-ring absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md transition-colors duration-150 hover:bg-[var(--cs-hover)]"
+                  className="focus-ring absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--cs-hover)]"
                   style={{ color: "var(--cs-text-tertiary)" }}
                 >
                   {reveal ? <EyeSlashIcon size={17} /> : <EyeIcon size={17} />}
@@ -134,7 +117,7 @@ export function AuthField({
               <p
                 id={errorId}
                 role="alert"
-                className="type-micro flex items-start gap-1.5"
+                className="flex items-start gap-1.5 text-[13px]"
                 style={{ color: "var(--cs-danger-fg)" }}
               >
                 <WarningCircleIcon

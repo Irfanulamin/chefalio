@@ -1,120 +1,103 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import {
+  ArrowRightIcon,
   CheckCircleIcon,
   InfoIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 /**
- * The pieces every auth screen repeats. Having them here is what keeps the
- * five screens actually consistent rather than five near-copies that drift.
+ * The pieces every auth screen repeats, drawn in the landing page's
+ * vocabulary: the hero's pill buttons, forest links, soft rounded notices.
+ * Press feedback is a CSS :active scale, so it shows on pointer-down.
  */
 
-const SPRING = { type: "spring", bounce: 0, duration: 0.26 } as const;
-
-/** Feedback comes in kinds — say which one this is, and look like it. */
+/** Feedback comes in kinds: say which one this is, and look like it. */
 export type NoticeTone = "info" | "success" | "warning" | "error";
 
 const TONES: Record<
   NoticeTone,
-  { icon: React.ElementType; bg: string; border: string; text: string }
+  { icon: React.ElementType; bg: string; border: string; text: string; mark?: string }
 > = {
+  // The icon is forest (a brand mark), not the grey of the text beside it.
   info: {
     icon: InfoIcon,
-    bg: "var(--cs-surface-2)",
-    border: "var(--cs-border-default)",
+    bg: "var(--brand-mist)",
+    border: "var(--cs-border-subtle)",
     text: "var(--cs-text-secondary)",
+    mark: "var(--brand-forest)",
   },
   success: {
     icon: CheckCircleIcon,
-    bg: "var(--cs-accent-muted)",
-    border: "color-mix(in oklab, var(--primary) 40%, transparent)",
-    text: "var(--cs-accent-text)",
+    bg: "var(--brand-mist)",
+    border: "color-mix(in srgb, var(--brand-lime) 45%, transparent)",
+    text: "var(--brand-forest)",
   },
-  /* These were hardcoded amber and red literals — `#a16207` on
-     `rgba(234,179,8,0.12)`. Both are light-mode values, so in dark mode an
-     "email not verified" notice glowed as a pale sticker on a near-black
-     card. The status triplets are defined per theme, so this is correct in
-     both by construction. */
-  warning: {
-    icon: WarningCircleIcon,
-    bg: "var(--cs-warning-bg)",
-    border: "var(--cs-warning-edge)",
-    text: "var(--cs-warning-fg)",
-  },
-  error: {
-    icon: WarningCircleIcon,
-    bg: "var(--cs-danger-bg)",
-    border: "var(--cs-danger-edge)",
-    text: "var(--cs-danger-fg)",
-  },
+  warning: { icon: WarningCircleIcon, bg: "var(--cs-warning-bg)", border: "var(--cs-warning-edge)", text: "var(--cs-warning-fg)" },
+  error: { icon: WarningCircleIcon, bg: "var(--cs-danger-bg)", border: "var(--cs-danger-edge)", text: "var(--cs-danger-fg)" },
 };
 
-export function AuthNotice({
-  tone = "info",
-  children,
-}: {
-  tone?: NoticeTone;
-  children: React.ReactNode;
-}) {
+export function AuthNotice({ tone = "info", children }: { tone?: NoticeTone; children: React.ReactNode }) {
   const t = TONES[tone];
   const Icon = t.icon;
-
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className="flex items-start gap-2.5 rounded-lg px-4 py-3"
-      style={{
-        backgroundColor: t.bg,
-        border: `1px solid ${t.border}`,
-      }}
+      className="flex items-start gap-2.5 rounded-2xl px-4 py-3"
+      style={{ backgroundColor: t.bg, border: `1px solid ${t.border}` }}
     >
-      <Icon
-        size={16}
-        weight="fill"
-        className="mt-0.5 shrink-0"
-        style={{ color: t.text }}
-      />
-      <div className="type-caption min-w-0 flex-1" style={{ color: t.text }}>
+      {/* 14px text at leading-relaxed is a 22.75px line: 3.5px down centres a 16px icon on line one. */}
+      <Icon size={16} weight="fill" className="mt-[3.5px] shrink-0" style={{ color: t.mark ?? t.text }} />
+      <div className="min-w-0 flex-1 text-[14px] leading-relaxed" style={{ color: t.text }}>
         {children}
       </div>
     </div>
   );
 }
 
-/** A labelled rule, for the seam between a form and its OAuth alternative. */
+/** A labelled rule between the form and its Google alternative. */
 export function AuthDivider({ label }: { label: string }) {
-  /* Two rules either side of the label rather than one rule with an opaque
-     chip sitting on top of it. The chip was painted `--cs-surface-1` to
-     mask the line behind it, but the auth card is a *translucent* material
-     — so it showed up as a solid light block floating in the middle of the
-     glass instead of disappearing into it. */
   return (
     <div className="my-6 flex items-center gap-3" aria-hidden>
-      <span
-        className="h-px flex-1"
-        style={{ backgroundColor: "var(--cs-border-subtle)" }}
-      />
-      <span
-        className="type-micro font-semibold uppercase"
-        style={{ color: "var(--cs-text-tertiary)", letterSpacing: "0.1em" }}
-      >
+      <span className="h-px flex-1" style={{ backgroundColor: "var(--cs-border-subtle)" }} />
+      <span className="text-[13px]" style={{ color: "var(--cs-text-tertiary)" }}>
         {label}
       </span>
-      <span
-        className="h-px flex-1"
-        style={{ backgroundColor: "var(--cs-border-subtle)" }}
-      />
+      <span className="h-px flex-1" style={{ backgroundColor: "var(--cs-border-subtle)" }} />
     </div>
   );
 }
 
-/**
- * The primary action. Presses on pointer-down, and states plainly what it is
- * doing while it is busy rather than going quiet.
- */
+/* Same pills as the hero: semibold 15px, a firm 0.97 press, ink primary
+   with a lime arrow that nudges on hover, white secondary with a faint
+   forest hairline. */
+const PILL =
+  "group inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-[transform,background-color,opacity] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55 motion-reduce:active:scale-100";
+const PRIMARY = { backgroundColor: "var(--brand-ink)", color: "var(--brand-white)" };
+const SECONDARY = {
+  color: "var(--brand-ink)",
+  border: "1px solid color-mix(in oklab, var(--brand-forest) 16%, transparent)",
+};
+
+function Spinner() {
+  return <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />;
+}
+
+function Arrow() {
+  return (
+    <ArrowRightIcon
+      size={16}
+      weight="bold"
+      aria-hidden
+      className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+      style={{ color: "var(--brand-lime)" }}
+    />
+  );
+}
+
+/** The primary action: the hero's ink pill with the lime arrow. */
 export function AuthSubmit({
   children,
   pending,
@@ -130,36 +113,34 @@ export function AuthSubmit({
   type?: "submit" | "button";
   onClick?: () => void;
 }) {
-  const reduce = useReducedMotion();
-  const isDisabled = disabled || pending;
-
   return (
-    <motion.button
-      type={type}
-      onClick={onClick}
-      disabled={isDisabled}
-      whileTap={reduce || isDisabled ? undefined : { scale: 0.98 }}
-      transition={SPRING}
-      className="type-subheading inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg transition-opacity duration-150 disabled:pointer-events-none disabled:opacity-55"
-      style={{
-        backgroundColor: "var(--primary)",
-        color: "var(--primary-foreground)",
-        boxShadow:
-          "0 6px 20px -10px color-mix(in oklab, var(--primary) 85%, transparent)",
-      }}
-    >
-      {pending && (
-        <span
-          aria-hidden
-          className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
+    <button type={type} onClick={onClick} disabled={disabled || pending} className={PILL} style={PRIMARY}>
+      {pending ? (
+        <>
+          <Spinner />
+          {pendingLabel ?? "Working…"}
+        </>
+      ) : (
+        <>
+          {children}
+          <Arrow />
+        </>
       )}
-      {pending ? (pendingLabel ?? "Working…") : children}
-    </motion.button>
+    </button>
   );
 }
 
-/** The secondary action: same shape, no fill. */
+/** The primary look as a link, for "go somewhere" actions. */
+export function AuthPrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={PILL} style={PRIMARY}>
+      {children}
+      <Arrow />
+    </Link>
+  );
+}
+
+/** The secondary action: the hero's white pill. */
 export function AuthSecondary({
   children,
   onClick,
@@ -171,112 +152,28 @@ export function AuthSecondary({
   disabled?: boolean;
   type?: "submit" | "button";
 }) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.button
+    <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      whileTap={reduce || disabled ? undefined : { scale: 0.98 }}
-      transition={SPRING}
-      className="type-subheading inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors duration-150 disabled:pointer-events-none disabled:opacity-55"
-      style={{
-        color: "var(--cs-text-primary)",
-        border: "1px solid var(--cs-border-default)",
-      }}
+      className={`${PILL} bg-white/80 hover:bg-white`}
+      style={SECONDARY}
     >
       {children}
-    </motion.button>
+    </button>
   );
 }
 
-/** Inline text link, used for the way out of each screen. */
-export function AuthLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) {
+/** Inline link: forest, underline draws in on hover. */
+export function AuthLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a
+    <Link
       href={href}
-      className="font-semibold transition-opacity duration-150 hover:opacity-70"
-      style={{ color: "var(--cs-accent-text)" }}
+      className="font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-current"
+      style={{ color: "var(--brand-forest)" }}
     >
       {children}
-    </a>
-  );
-}
-
-/**
- * The terminal state screens (check your email, verified, link expired) all
- * have the same shape: a mark, a headline, a sentence, then what to do next.
- */
-/**
- * A terminal state: mail sent, address verified, link expired.
- *
- * The big rounded icon tile that used to sit on top is gone. Tone still has
- * to survive its removal, though — an expired link and a confirmed address
- * cannot look identical — so it moves onto a short worded label above the
- * title. That was the more accessible carrier anyway: colour and glyph alone
- * never told a screen reader which of the two had happened.
- */
-export function AuthResult({
-  tone = "success",
-  label,
-  title,
-  children,
-  actions,
-}: {
-  tone?: "success" | "error";
-  /** Overrides the default wording for the state. */
-  label?: string;
-  title: string;
-  children?: React.ReactNode;
-  actions?: React.ReactNode;
-}) {
-  const reduce = useReducedMotion();
-  const success = tone === "success";
-
-  return (
-    <div className="flex flex-col items-center gap-5 py-2 text-center">
-      <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={
-          reduce
-            ? { duration: 0.2 }
-            : { type: "spring", bounce: 0, duration: 0.45 }
-        }
-      >
-        <span
-          className="type-label"
-          style={{
-            color: success ? "var(--cs-accent-text)" : "var(--cs-danger-fg)",
-          }}
-        >
-          {label ?? (success ? "Done" : "Something went wrong")}
-        </span>
-
-        <h2
-          className="type-heading mt-2"
-          style={{ color: "var(--cs-text-primary)" }}
-        >
-          {title}
-        </h2>
-        {children && (
-          <div
-            className="type-caption mx-auto mt-2 max-w-xs"
-            style={{ color: "var(--cs-text-secondary)" }}
-          >
-            {children}
-          </div>
-        )}
-      </motion.div>
-
-      {actions && <div className="w-full space-y-3 pt-1">{actions}</div>}
-    </div>
+    </Link>
   );
 }

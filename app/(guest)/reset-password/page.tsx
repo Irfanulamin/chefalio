@@ -1,12 +1,7 @@
 "use client";
 
-import { AUTH_PANELS } from "@/components/Home/imagery";
 import AuthLayout from "@/components/common/AuthLayout";
-import {
-  AuthLink,
-  AuthResult,
-  AuthSubmit,
-} from "@/components/common/AuthBits";
+import { AuthLink, AuthNotice, AuthPrimaryLink, AuthSubmit } from "@/components/common/AuthBits";
 import { AuthField } from "@/components/common/AuthField";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -14,7 +9,6 @@ import * as z from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { LockIcon } from "@phosphor-icons/react/dist/ssr";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -36,13 +30,11 @@ function ResetPasswordForm() {
     validators: { onSubmit: resetPasswordSchema },
     onSubmit: async ({ value }) => {
       if (!resetToken) {
-        toast.error(
-          "Reset token is missing. Please use the link from your email.",
-          { position: "bottom-right" },
-        );
+        toast.error("Reset token is missing. Please use the link from your email.", {
+          position: "bottom-right",
+        });
         return;
       }
-
       try {
         await resetPassword({ resetToken, newPassword: value.newPassword });
         toast.success("Your password has been reset successfully.", {
@@ -50,41 +42,29 @@ function ResetPasswordForm() {
         });
       } catch (err: Error | unknown) {
         const errorMessage =
-          err instanceof Error
-            ? err.message
-            : "Something went wrong. Please try again.";
+          err instanceof Error ? err.message : "Something went wrong. Please try again.";
         toast.error(errorMessage, { position: "bottom-right" });
       }
     },
   });
 
+  // No token in the URL: the link was broken, used, or expired.
   if (!resetToken) {
     return (
       <AuthLayout
-        panel={AUTH_PANELS.recover}
-        title="That link didn't work"
-        subtitle="Reset links expire, and each one can only be used once."
+        title="That link didn't work."
+        subtitle="Reset links expire, and each one works only once."
         footer={<AuthLink href="/sign-in">Back to sign in</AuthLink>}
       >
-        <AuthResult
-          tone="error"
-          title="Invalid reset link"
-          actions={
-            <AuthLink href="/forgot-password">Request a new link</AuthLink>
-          }
-        >
-          This password reset link is invalid or has expired. Request a new one
-          and we&apos;ll email it straight over.
-        </AuthResult>
+        <AuthPrimaryLink href="/forgot-password">Send me a new link</AuthPrimaryLink>
       </AuthLayout>
     );
   }
 
   return (
     <AuthLayout
-      panel={AUTH_PANELS.recover}
-      title="Set a new password"
-      subtitle="Choose something at least 6 characters long that you haven't used here before."
+      title="Set a new password."
+      subtitle="Pick something you haven't used here before."
       footer={
         <>
           Back to <AuthLink href="/sign-in">sign in</AuthLink>
@@ -107,25 +87,21 @@ function ResetPasswordForm() {
             placeholder="At least 6 characters"
             type="password"
             autoComplete="new-password"
-            icon={LockIcon}
           />
           <AuthField
             form={form}
             name="confirmPassword"
-            label="Confirm new password"
-            placeholder="Repeat your password"
+            label="Confirm it"
+            placeholder="Type it again"
             type="password"
             autoComplete="new-password"
-            icon={LockIcon}
           />
         </div>
 
-        <AuthSubmit
-          pending={isLoading}
-          pendingLabel="Resetting…"
-          disabled={!resetToken}
-        >
-          Reset password
+        <AuthNotice>Use at least 6 characters. A number or symbol makes it stronger.</AuthNotice>
+
+        <AuthSubmit pending={isLoading} pendingLabel="Saving…">
+          Save new password
         </AuthSubmit>
       </form>
     </AuthLayout>

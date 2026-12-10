@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { HouseLineIcon, ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { useProfile } from "@/hooks/useAuth";
 import {
   StatusPage,
@@ -26,17 +25,15 @@ export default function NotFound() {
 
   return (
     <StatusPage
-      eyebrow="404"
-      title="This page doesn't exist"
-      description="The link might be broken, or the page may have moved. Let's get you back to something real."
+      tone="missing"
+      title="This page doesn't exist."
+      description="The link may be broken, or the page has moved."
       actions={
         <>
           <StatusPrimaryAction href={homeHref}>
-            <HouseLineIcon size={16} weight="bold" />
             Take me home
           </StatusPrimaryAction>
           <StatusButtonAction onClick={() => router.back()}>
-            <ArrowLeftIcon size={16} weight="bold" />
             Go back
           </StatusButtonAction>
         </>
