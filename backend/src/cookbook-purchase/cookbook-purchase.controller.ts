@@ -117,12 +117,14 @@ export class CookbookPurchaseController {
     @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
     @Query('search') search: string = '',
     @Query('status') status: string = '',
+    @Req() req?: Request & { user: { isDemo?: boolean } },
   ) {
     return this.cookbookPurchaseService.getAllOrdersAdmin(
       page,
       limit,
       search,
       status,
+      req?.user.isDemo === true,
     );
   }
 

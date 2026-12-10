@@ -54,8 +54,14 @@ export class UserService {
     role?: 'user' | 'chef' | 'admin',
     search: string = '',
     isActive?: boolean,
+    viewerIsDemo = false,
   ) {
     const filter: Record<string, any> = {};
+
+    // A demo admin sees demo accounts only (see demoUserIds).
+    if (viewerIsDemo) {
+      filter.isDemo = true;
+    }
 
     if (role) {
       filter.role = role;
@@ -176,11 +182,14 @@ export class UserService {
     }
   }
 
-  async getUserById(userId: Types.ObjectId | string) {
+  async getUserById(userId: Types.ObjectId | string, viewerIsDemo = false) {
     const user = await this.userModel
       .findById(userId)
       .select('-password -__v -createdAt -updatedAt');
-    if (!user) throw new NotFoundException('User not found');
+    // A demo admin may not open a real account (see demoUserIds).
+    if (!user || (viewerIsDemo && !user.isDemo)) {
+      throw new NotFoundException('User not found');
+    }
     return user;
   }
 

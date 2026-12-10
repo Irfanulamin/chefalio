@@ -58,7 +58,12 @@ const createNestServer = async (expressInstance: express.Express) => {
   app.enableCors(
     process.env.NODE_ENV === 'production'
       ? {
-          origin: process.env.ALLOWED_ORIGIN,
+          // Comma-separated, so the old and new site addresses can both be
+          // allowed while a domain move is in progress.
+          origin: (process.env.ALLOWED_ORIGIN ?? '')
+            .split(',')
+            .map((o) => o.trim())
+            .filter(Boolean),
           credentials: true,
         }
       : {

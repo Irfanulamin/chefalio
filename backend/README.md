@@ -1,10 +1,10 @@
-# Chefalio Backend
+# Crumb Backend
 
-REST API for the Chefalio platform — a marketplace where chefs publish recipes and sell cookbooks.
+REST API for the Crumb platform — a marketplace where chefs publish recipes and sell cookbooks.
 
 Built with **NestJS**, **MongoDB**, and **Stripe**.
 
-**Live API:** https://chefalio-backend-irfanulamins-projects.vercel.app · **Frontend:** https://www.chefalio.xyz (code at the [repo root](..))
+**Live API:** https://api.crumb.irfanulamin.dev · **Frontend:** https://crumb.irfanulamin.dev ([repo](https://github.com/Irfanulamin/crumb))
 
 ---
 
@@ -28,8 +28,8 @@ Built with **NestJS**, **MongoDB**, and **Stripe**.
 **1. Clone and install**
 
 ```bash
-git clone https://github.com/Irfanulamin/chefalio.git
-cd chefalio/backend
+git clone https://github.com/Irfanulamin/crumb-backend.git
+cd crumb-backend
 pnpm install
 ```
 
@@ -63,7 +63,7 @@ Server starts on `PORT` defined in `.env` (default: `5000`).
 | `PORT`                  | Server port                                   |
 | `MONGODB_URI`           | MongoDB connection string                     |
 | `JWT_SECRET`            | Secret for signing JWT tokens                 |
-| `ALLOWED_ORIGIN`        | Frontend URL (used for CORS in production)    |
+| `ALLOWED_ORIGIN`        | Frontend URL(s) for CORS in production; comma-separated for more than one |
 | `RESET_PASSWORD_URL`    | Frontend reset password page URL              |
 | `FRONTEND_URL`          | Frontend base URL (used for Stripe redirects) |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name                         |
@@ -92,7 +92,7 @@ src/
 ├── cookbook-purchase/     # Stripe checkout & webhook
 ├── follow/                # Follow chefs
 ├── notifications/         # Realtime notifications (Socket.IO)
-├── seeds/                 # Demo account + seed data
+├── seeds/                 # Demo accounts and the crumb-db dataset (seed-crumb-db.js)
 ├── services/              # Cloudinary, mail
 ├── common/                # Pipes, shared utilities
 ├── app.module.ts
@@ -131,10 +131,22 @@ src/
 
 ---
 
+## Demo accounts
+
+The sign-in page offers three one-tap demo accounts (user, chef, admin). They are read-only: every write from a demo session is rejected. Their content stays out of the public catalogue, and the demo admin only sees demo accounts' users, orders and chef applications, never real people's details.
+
+To rebuild the demo dataset in an empty `crumb-db`:
+
+```bash
+node src/seeds/seed-crumb-db.js            # preview counts
+node src/seeds/seed-crumb-db.js --write    # write it
+```
+
+---
+
 ## Running Tests
 
 ```bash
-pnpm run test          # Unit tests
-pnpm run test:e2e      # End-to-end tests
+pnpm run test          # Unit tests (purchase flow and rule modules)
 pnpm run test:cov      # Coverage report
 ```

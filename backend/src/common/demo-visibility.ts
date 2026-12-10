@@ -1,4 +1,4 @@
-import type { Model } from 'mongoose';
+import type { Connection, Model, Types } from 'mongoose';
 import type { User } from '../user/schema/user.schema';
 
 /**
@@ -39,4 +39,20 @@ export async function hideDemoAuthors(
   return {
     authorId: { $nin: demoAuthors.map((u) => u._id) },
   };
+}
+
+/**
+ * The ids of every demo account.
+ *
+ * The demo admin's password is printed on the sign-in page, so anyone can
+ * read the admin console with it. Admin reads made on a demo session are
+ * therefore limited to demo accounts' own records: real people's emails,
+ * delivery addresses and ID-document links never reach a session whose
+ * password is public. (Writes are already blocked by DemoReadOnlyGuard.)
+ *
+ * Takes the raw connection (`someModel.db`) rather than the User model, so a
+ * module that doesn't register the User schema can still use it.
+ */
+export function demoUserIds(conn: Connection): Promise<Types.ObjectId[]> {
+  return conn.collection('users').distinct('_id', { isDemo: true });
 }

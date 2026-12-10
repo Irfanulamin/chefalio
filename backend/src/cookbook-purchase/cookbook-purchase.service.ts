@@ -20,6 +20,8 @@ import {
   startOfUTCDay,
 } from './order-lifecycle';
 
+import { demoUserIds } from '../common/demo-visibility';
+
 @Injectable()
 export class CookbookPurchaseService {
   private readonly logger = new Logger(CookbookPurchaseService.name);
@@ -90,9 +92,14 @@ export class CookbookPurchaseService {
     limit: number,
     search: string,
     status: string,
+    viewerIsDemo = false,
   ) {
     const filter: Record<string, any> = {};
     if (status) filter.paymentStatus = status;
+    // A demo admin sees demo buyers' orders only (see demoUserIds).
+    if (viewerIsDemo) {
+      filter.buyerId = { $in: await demoUserIds(this.purchaseModel.db) };
+    }
     if (search) {
       filter.$or = [
         { cookbookTitle: { $regex: search, $options: 'i' } },

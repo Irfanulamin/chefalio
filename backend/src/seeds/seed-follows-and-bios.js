@@ -43,7 +43,7 @@ const BIO_TEMPLATES = [
   (name) =>
     `${name} believes the best meals are the ones that don't try too hard — clean flavors, honest technique, and a plate that respects the ingredient more than the trend.`,
   (name, specialty) =>
-    `Known for a ${specialty || "distinctive"} style built over a decade in professional kitchens, ${name} now shares that same discipline with home cooks here on Chefalio.`,
+    `Known for a ${specialty || "distinctive"} style built over a decade in professional kitchens, ${name} now shares that same discipline with home cooks here on Crumb.`,
   (name) =>
     `${name} cooks the way they were taught to eat: with patience, a heavy hand on seasoning, and zero interest in shortcuts that cost flavor.`,
 ];

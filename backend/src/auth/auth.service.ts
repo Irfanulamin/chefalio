@@ -208,7 +208,7 @@ export class AuthService {
     return {
       success: true,
       statusCode: 200,
-      message: 'Email verified successfully. Welcome to Chefalio!',
+      message: 'Email verified successfully. Welcome to Crumb!',
       role: user.role,
     };
   }
