@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { WarningIcon, HouseLineIcon, ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr";
 import { useProfile } from "@/hooks/useAuth";
 import {
   StatusPage,
@@ -34,18 +33,16 @@ export default function GlobalError({
 
   return (
     <StatusPage
-      eyebrow="Something went wrong"
-      icon={WarningIcon}
-      title="That didn't work"
-      description="The page hit an error loading. It might be temporary — try again, or head back to something that works."
+      tone="danger"
+      title="Something broke."
+      description="Not your fault. It's often a one-off, so try again first."
+      footnote={error.digest ? `Ref ${error.digest}` : undefined}
       actions={
         <>
           <StatusButtonAction variant="primary" onClick={() => reset()}>
-            <ArrowClockwiseIcon size={16} weight="bold" />
             Try again
           </StatusButtonAction>
           <StatusSecondaryAction href={homeHref}>
-            <HouseLineIcon size={16} weight="bold" />
             Take me home
           </StatusSecondaryAction>
         </>

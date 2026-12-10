@@ -1,121 +1,117 @@
 import Link from "next/link";
-import type { ElementType, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 
 /**
- * The shared shell for full-page terminal states — 404, the runtime error
- * boundary, anything else that replaces the whole screen with "here's what
- * happened, here's the way out."
+ * The shared shell for full-page terminal states: the 404 and the runtime
+ * error boundary. A bare icon says what kind of trouble it is (red for a
+ * real error, forest for a missing page), then one headline, one line, and
+ * two text-only pill buttons.
  *
- * Deliberately not the marketing `Header`: that component is fixed and
- * stays transparent until the page scrolls past 24px, which a short,
- * centered status screen never does — it would sit permanently invisible,
- * leaving a blank strip above content that isn't actually centered in the
- * remaining space. This is a plain static bar instead, so what you see is
- * what's there from the first paint.
+ * Deliberately not the marketing `Header`: that one is fixed and transparent
+ * until the page scrolls, which a short centred screen never does. This is a
+ * plain static bar instead.
  */
+
+const TONES = {
+  danger: {
+    Icon: WarningIcon,
+    glow: "color-mix(in oklab, var(--brand-red) 10%, transparent)",
+    fg: "var(--brand-red)",
+  },
+  missing: {
+    Icon: MagnifyingGlassIcon,
+    glow: "color-mix(in srgb, var(--brand-sage) 55%, transparent)",
+    fg: "var(--brand-forest)",
+  },
+} as const;
+
 export function StatusPage({
-  eyebrow,
-  icon: Icon,
+  tone,
   title,
   description,
   actions,
+  footnote,
 }: {
-  /** Short label above the headline — "404", "Something went wrong". */
-  eyebrow: string;
-  /** Omit to let the eyebrow + headline carry the screen on their own,
-      rather than reaching for a generic icon-in-a-tile by default. */
-  icon?: ElementType;
+  tone: keyof typeof TONES;
   title: string;
   description: string;
   actions: ReactNode;
+  /** Quiet line under the actions. Only for real, per-error data. */
+  footnote?: string;
 }) {
+  const t = TONES[tone];
   return (
-    <div className="auth-field flex min-h-svh flex-col">
+    <div
+      className="flex min-h-svh flex-col"
+      style={{ background: `radial-gradient(60% 45% at 50% 0%, ${t.glow}, transparent 70%), var(--brand-white)` }}
+    >
       <header className="flex shrink-0 items-center px-5 py-5 md:px-8">
         <Link
           href="/"
-          className="select-none text-xl font-extrabold"
-          style={{ color: "var(--cs-accent-text)", letterSpacing: "-0.03em" }}
+          className="select-none text-xl font-semibold"
+          style={{ color: "var(--cs-text-primary)", letterSpacing: "-0.03em" }}
         >
           Chefalio
         </Link>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 pb-20">
-        <div className="flex w-full max-w-md flex-col items-center text-center">
-          {Icon && (
-            <div
-              className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-3xl"
-              style={{
-                backgroundImage:
-                  "linear-gradient(160deg, var(--cs-accent-muted), var(--cs-surface-2))",
-                border: "1px solid var(--cs-border-subtle)",
-              }}
-            >
-              <Icon size={34} weight="duotone" style={{ color: "var(--cs-accent-text)" }} />
-            </div>
-          )}
-
-          <span
-            className="type-title"
-            style={{ color: "var(--cs-accent-text)", letterSpacing: "-0.03em" }}
-          >
-            {eyebrow}
-          </span>
+      <main className="flex flex-1 items-center justify-center px-5 pb-24">
+        <div className="flex w-full max-w-xl flex-col items-center text-center">
+          <t.Icon aria-hidden size={44} weight="fill" style={{ color: t.fg }} />
           <h1
-            className="type-heading mt-3"
-            style={{ color: "var(--cs-text-primary)" }}
+            className="mt-6 font-semibold"
+            style={{
+              color: "var(--cs-text-primary)",
+              fontSize: "clamp(2.5rem, 6vw, 4rem)",
+              lineHeight: 1.02,
+              letterSpacing: "-0.045em",
+            }}
           >
             {title}
           </h1>
-          <p className="type-body mt-2" style={{ color: "var(--cs-text-secondary)" }}>
+          <p className="mt-4 max-w-md text-lg" style={{ color: "var(--cs-text-secondary)" }}>
             {description}
           </p>
 
-          <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+          <div className="mt-9 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:justify-center">
             {actions}
           </div>
+
+          {footnote && (
+            <p className="mt-8 font-mono text-[12px]" style={{ color: "var(--cs-text-tertiary)" }}>
+              {footnote}
+            </p>
+          )}
         </div>
       </main>
     </div>
   );
 }
 
-/** Filled pill — the one promoted action. */
-export function StatusPrimaryAction({
-  children,
-  ...props
-}: React.ComponentProps<typeof Link>) {
-  return (
-    <Link
-      {...props}
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-opacity duration-150 hover:opacity-90"
-      style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
-    >
-      {children}
-    </Link>
-  );
+/* Buttons: text only, 44px tall, press-to-shrink feedback. Forest fill for
+   the one promoted action, a white outlined pill for the other. */
+const base =
+  "inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 text-[14px] font-medium transition-[transform,opacity,background-color] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100";
+const primary = { background: "var(--brand-forest)", color: "var(--brand-white)" };
+const secondary = {
+  background: "var(--brand-white)",
+  color: "var(--cs-text-primary)",
+  border: "1px solid var(--cs-border-default)",
+};
+
+/** Filled pill, the one promoted action. */
+export function StatusPrimaryAction(props: React.ComponentProps<typeof Link>) {
+  return <Link {...props} className={`${base} hover:opacity-90`} style={primary} />;
 }
 
-/** Outlined pill — same shape, no fill. */
-export function StatusSecondaryAction({
-  children,
-  ...props
-}: React.ComponentProps<typeof Link>) {
-  return (
-    <Link
-      {...props}
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors duration-150 hover:bg-(--cs-hover)"
-      style={{ color: "var(--cs-text-primary)", border: "1px solid var(--cs-border-default)" }}
-    >
-      {children}
-    </Link>
-  );
+/** Outlined pill, same shape, no fill. */
+export function StatusSecondaryAction(props: React.ComponentProps<typeof Link>) {
+  return <Link {...props} className={`${base} hover:bg-(--cs-hover)`} style={secondary} />;
 }
 
-/** Same two pill looks as the Link actions, but a real `<button>` — for an
- *  action that isn't a URL (`router.back()`, a `reset()` retry) and so
- *  can't honestly be a `Link`. */
+/** Same two looks as a real `<button>`, for actions that aren't a URL
+ *  (`router.back()`, a `reset()` retry). */
 export function StatusButtonAction({
   variant = "secondary",
   ...props
@@ -124,19 +120,12 @@ export function StatusButtonAction({
     <button
       type="button"
       {...props}
-      className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[opacity,background-color] duration-150 hover:opacity-90 hover:bg-(--cs-hover)"
-      style={
-        variant === "primary"
-          ? { backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }
-          : { color: "var(--cs-text-primary)", border: "1px solid var(--cs-border-default)" }
-      }
+      className={`${base} ${variant === "primary" ? "hover:opacity-90" : "hover:bg-(--cs-hover)"}`}
+      style={variant === "primary" ? primary : secondary}
     />
   );
 }
 
-/** Where "home" means for whoever's looking at this screen — a chef's home
- *  is the studio, an admin's is the console, everyone else's is /recipes,
- *  and a guest's is the marketing page. */
 export function useHomeHref(profile: { role?: string } | undefined) {
   switch (profile?.role) {
     case "chef":
