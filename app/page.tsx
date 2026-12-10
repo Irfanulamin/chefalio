@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { Header } from "../components/common/Header";
 import { Hero } from "../components/Home/Hero";
-import { SocialProof } from "../components/Home/SocialProof";
+import { FoodReel } from "../components/Home/FoodReel";
 import { Personas } from "../components/Home/Personas";
-import { Features } from "../components/Home/Features";
 import { HowItWorks } from "../components/Home/HowItWorks";
-import { Testimonials } from "../components/Home/Testimonials";
-import { Pricing } from "../components/Home/Pricing";
-import { AboutUs } from "../components/Home/AboutUs";
 import { FAQ } from "../components/Home/FAQ";
-import { CTA } from "../components/Home/CTA";
 import Footer from "../components/common/Footer";
 
 export const metadata: Metadata = {
@@ -33,15 +28,42 @@ export default function Home() {
     <div className="landing-root">
       <Header />
       <Hero />
-      <SocialProof />
-      <Personas />
-      <Features />
-      <HowItWorks />
-      <Testimonials />
-      <Pricing />
-      <AboutUs />
-      <FAQ />
-      <CTA />
+      {/* Everything below the hero shares one soft, static glow in the brand
+          greens, so the page doesn't read as a run of empty white bands.
+          Plain CSS gradients: no WebGL, nothing animating, no scroll cost. */}
+      <div className="relative isolate overflow-clip">
+        <div aria-hidden className="landing-glow pointer-events-none absolute inset-x-0 top-0 -z-10" />
+        <Personas />
+        <FoodReel />
+        <HowItWorks />
+        <FAQ />
+      </div>
+      <style>{`
+        .landing-glow {
+          background:
+            radial-gradient(60% 22% at 12% 4%, color-mix(in oklab, var(--brand-sage) 42%, transparent), transparent 70%),
+            radial-gradient(45% 16% at 92% 18%, color-mix(in oklab, var(--brand-lime) 10%, transparent), transparent 70%),
+            radial-gradient(70% 20% at 20% 42%, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
+            radial-gradient(55% 18% at 88% 62%, color-mix(in oklab, var(--brand-sage) 36%, transparent), transparent 70%),
+            radial-gradient(50% 14% at 50% 74%, color-mix(in oklab, var(--brand-lime) 8%, transparent), transparent 70%),
+            radial-gradient(65% 18% at 10% 92%, color-mix(in oklab, var(--brand-sage) 34%, transparent), transparent 70%),
+            var(--brand-white);
+          /* Fade in from white so the hero's white bottom flows straight in: no seam. */
+          /* Eased, not linear: a straight ramp starting from zero leaves a
+             visible kink right where the hero ends. */
+          -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.02) 140px, rgb(0 0 0 / 0.1) 260px, rgb(0 0 0 / 0.3) 400px, rgb(0 0 0 / 0.65) 560px, #000 720px);
+          mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.02) 140px, rgb(0 0 0 / 0.1) 260px, rgb(0 0 0 / 0.3) 400px, rgb(0 0 0 / 0.65) 560px, #000 720px);
+          /* Fixed height, not inset-0: if the page grows by a few px (an
+             accordion opening), a full-height glow would be resized and
+             re-rastered every frame of the animation. Clipped at the
+             bottom of the wrapper. */
+          height: 5200px;
+          /* Own compositor layer: content changes above it never repaint it. */
+          transform: translateZ(0);
+          will-change: transform;
+          contain: strict;
+        }
+      `}</style>
       <Footer />
     </div>
   );

@@ -1,175 +1,241 @@
 "use client";
 
-import Link from "next/link";
-import { ChatCircleDotsIcon } from "@phosphor-icons/react/dist/ssr";
-import { Reveal } from "./shared/Reveal";
+import { useState } from "react";
+import { Accordion as AccordionPrimitive } from "radix-ui";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+} from "@/components/ui/accordion";
+import { CONTAINER, H2, HEAD_GAP, SECTION_Y } from "./section";
 
 /**
- * This section used to be an accordion: five identical rounded cards, each
- * with a plus that rotated into a cross. That control is the single most
- * templated thing a landing page can ship — and it was hiding every answer
- * behind a click under a heading that promises them "plainly". A visitor
- * with a question had to guess which of five closed rows contained it.
- *
- * So there is no accordion. Every answer is on the page, and each one leads
- * with the one-line version — which is what "plainly" actually means, and
- * what gives the list its typographic rhythm: a short bold line to scan, a
- * longer one underneath only if you want it.
- *
- * `who` tags each question with the side of the marketplace asking it,
- * matching the two personas the page has already introduced by this point.
+ * FAQ: a chat on the left, the accordion on the right. Opening a question
+ * also plays it in the chat like a DM: the question goes out as a sent
+ * bubble, three typing dots, then the answer lands. The chat panel is a
+ * fixed height and the accordion column reserves room for its tallest
+ * answer, so nothing moves the page. Each switch remounts the thread (key),
+ * so the CSS keyframes replay with no timers. Below lg the chat is hidden
+ * and the accordion carries the answers on its own.
  */
-const QnA = [
+
+const QNA = [
   {
-    who: "Cooking",
-    question: "Does it cost anything to browse recipes?",
-    short: "No. Browsing is free, permanently.",
-    detail:
-      "Creating an account and reading the full recipe catalogue costs nothing. You only pay when you decide to buy a cookbook.",
+    q: "Is it free?",
+    a: "Yes. Every recipe is free to read. You only pay if you buy a cookbook.",
   },
   {
-    who: "Cooking",
-    question: "How does buying a cookbook work?",
-    short: "One payment, and it is yours to keep.",
-    detail:
-      "Pick a cookbook, pay once, and it lands in your library straight away. No subscription, no recurring charge — purchased cookbooks stay in your account whether or not you keep using the site.",
+    q: "How do cookbooks work?",
+    a: "Pay once and the chef ships a printed copy to your door.",
   },
   {
-    who: "Cooking",
-    question: "Where do my saved recipes and cookbooks live?",
-    short: "One library, on your account.",
-    detail:
-      "Recipes you save and cookbooks you have bought sit side by side in the same place, so you are not hunting across the site mid-cook.",
+    q: "How do I become a chef?",
+    a: "Sign up, then apply. Once an admin approves you, you can post recipes and sell cookbooks.",
   },
   {
-    who: "Selling",
-    question: "How do I become a chef on Chefalio?",
-    short: "Apply from your account; a person reviews it.",
-    detail:
-      "Sign up as a normal user, then submit a chef application. Once it is approved your chef dashboard unlocks, and you can publish recipes and build them into cookbooks.",
+    q: "What do chefs earn?",
+    a: "80% of every cookbook sale. You set the price.",
   },
   {
-    who: "Selling",
-    question: "What do chefs earn from a cookbook?",
-    short: "You set the price and keep the audience.",
-    detail:
-      "Chefs price every cookbook they publish. Orders and earnings appear in the dashboard as they come in, alongside views, likes, and saves for each recipe.",
+    q: "Can I try the admin side?",
+    a: "Yes. Sign in with the demo admin account. It's read-only, so click around freely.",
   },
 ];
 
 export const FAQ = () => {
+  const [open, setOpen] = useState(QNA[0].q);
+  const current = QNA.find((x) => x.q === open) ?? QNA[0];
+
   return (
-    <section id="faq" className="surface-base py-24 md:py-32">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 md:px-8 lg:grid-cols-[minmax(0,330px)_1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Reveal distance={16}>
-            <span
-              className="type-label"
-              style={{ color: "var(--cs-accent-text)" }}
-            >
-              FAQ
-            </span>
-          </Reveal>
+    <section id="faq" className={SECTION_Y}>
+      <div className={CONTAINER}>
+        <h2
+          className="font-semibold"
+          style={H2}
+        >
+          Questions? Quick ones.
+        </h2>
 
-          <Reveal delay={0.05}>
-            <h2
-              className="type-title mt-3"
-              style={{ color: "var(--cs-text-primary)" }}
-            >
-              Questions, answered plainly
-            </h2>
-          </Reveal>
+        <div className={`${HEAD_GAP} grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16`}>
+          {/* ── Chat (left) ───────────────────────────────────────── */}
+          <div
+            className="relative isolate hidden h-[420px] flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-32 lg:flex"
+            style={{ background: "var(--brand-mist)", border: "1px solid var(--cs-border-subtle)" }}
+          >
+            {/* Aurora behind the thread: three pre-blurred blobs in the hero's
+                colours drifting slowly. Only transforms animate. */}
+            <span aria-hidden className="faq-blob faq-blob-1" />
+            <span aria-hidden className="faq-blob faq-blob-2" />
+            <span aria-hidden className="faq-blob faq-blob-3" />
 
-          <Reveal delay={0.1}>
-            {/* A dead end is the one thing a FAQ must not be — so it ends
-                with somewhere to go. */}
-            <Link
-              href="/#about"
-              className="mt-7 flex items-start gap-3 rounded-2xl p-4 transition-colors duration-150 hover:brightness-[0.98]"
+            <div
+              className="relative flex items-center gap-3 px-5 py-4"
               style={{
-                backgroundColor: "var(--cs-surface-1)",
-                border: "1px solid var(--cs-border-subtle)",
+                background: "color-mix(in srgb, var(--brand-white) 55%, transparent)",
+                borderBottom: "1px solid var(--cs-border-subtle)",
               }}
             >
-              <span
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-                style={{ backgroundColor: "var(--cs-accent-muted)" }}
-              >
-                <ChatCircleDotsIcon
-                  size={17}
-                  weight="fill"
-                  style={{ color: "var(--cs-accent-text)" }}
-                />
+              <span aria-hidden className="faq-orb relative size-8 shrink-0 rounded-full" />
+              <span className="flex flex-col leading-tight">
+                <span className="text-[15px] font-semibold" style={{ color: "var(--cs-text-primary)" }}>
+                  Chefalio
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[12px]" style={{ color: "var(--cs-text-secondary)" }}>
+                  <span aria-hidden className="size-1.5 rounded-full" style={{ background: "var(--brand-lime)" }} />
+                  Active now
+                </span>
               </span>
-              <div>
-                <p
-                  className="type-caption font-semibold"
-                  style={{ color: "var(--cs-text-primary)" }}
+            </div>
+
+            <div key={current.q} aria-hidden className="relative flex flex-1 flex-col justify-end gap-3 p-5">
+              <p
+                className="faq-sent max-w-[80%] self-end rounded-[20px] rounded-br-md px-4 py-2.5 text-[15px]"
+                style={{
+                  background: "var(--brand-forest)",
+                  color: "var(--brand-white)",
+                  boxShadow: "0 8px 24px -10px color-mix(in srgb, var(--brand-forest) 70%, transparent)",
+                }}
+              >
+                {current.q}
+              </p>
+              <div className="relative self-start">
+                <span
+                  className="faq-typing absolute bottom-0 left-0 flex gap-1 rounded-[20px] rounded-bl-md px-4 py-3.5"
+                  style={{ background: "var(--brand-white)" }}
                 >
-                  Still stuck on something?
-                </p>
+                  {[0, 1, 2].map((d) => (
+                    <span
+                      key={d}
+                      className="faq-dot size-1.5 rounded-full"
+                      style={{ background: "var(--cs-text-tertiary)", animationDelay: `${d * 140}ms` }}
+                    />
+                  ))}
+                </span>
                 <p
-                  className="type-micro mt-1"
-                  style={{ color: "var(--cs-text-secondary)" }}
+                  className="faq-reply max-w-[320px] rounded-[20px] rounded-bl-md px-4 py-2.5 text-[15px] leading-relaxed"
+                  style={{
+                    background: "var(--brand-white)",
+                    color: "var(--cs-text-primary)",
+                    boxShadow: "0 8px 30px -12px color-mix(in srgb, var(--brand-lime) 80%, transparent)",
+                  }}
                 >
-                  Contact support and a real person will get back to you.
+                  {current.a}
                 </p>
               </div>
-            </Link>
-          </Reveal>
-        </div>
+            </div>
+          </div>
 
-        {/* Hairline-separated rows rather than five floating cards. The
-            questions are a single list of related things, and a rule between
-            them says that better than five drop shadows do. */}
-        <dl className="flex flex-col">
-          {QnA.map((qa, i) => (
-            <Reveal key={qa.question} delay={i * 0.04} distance={16}>
-              <div
-                className="grid gap-x-6 gap-y-2 py-7 sm:grid-cols-[88px_1fr]"
-                style={
-                  i === 0
-                    ? undefined
-                    : { borderTop: "1px solid var(--cs-border-subtle)" }
-                }
-              >
-                <span
-                  className="type-micro pt-0.5 font-semibold tracking-wide uppercase"
-                  style={{ color: "var(--cs-text-tertiary)" }}
+          {/* ── Accordion (right) ─────────────────────────────────── */}
+          {/* Reserves room for every row plus the tallest answer, so opening
+              one fills space that's already there: the page never moves. */}
+          <div className="min-h-[40rem] md:min-h-[38rem] lg:min-h-[36rem]">
+            <Accordion
+              type="single"
+              value={open}
+              onValueChange={(v) => v && setOpen(v)}
+              style={{ borderTop: "1px solid var(--cs-border-default)" }}
+            >
+              {QNA.map(({ q, a }, i) => (
+                <AccordionItem
+                  key={q}
+                  value={q}
+                  className="border-b-0"
+                  style={{ borderBottom: "1px solid var(--cs-border-default)" }}
                 >
-                  {qa.who}
-                </span>
-
-                <div className="min-w-0">
-                  <dt
-                    className="type-subheading"
-                    style={{ color: "var(--cs-text-primary)" }}
-                  >
-                    {qa.question}
-                  </dt>
-
-                  {/* The answer, then the footnote. Someone skimming gets
-                      what they came for off the bold line alone. */}
-                  <dd className="mt-2.5">
+                  <AccordionPrimitive.Header className="flex">
+                    <AccordionPrimitive.Trigger className="group flex flex-1 cursor-pointer items-center gap-5 rounded-lg py-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-lime)]">
+                      <span className="w-6 shrink-0 text-[13px] tabular-nums text-[var(--cs-text-tertiary)] transition-colors duration-300 group-data-[state=open]:text-[var(--brand-forest)]">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span
+                        className="flex-1 text-lg font-semibold md:text-xl"
+                        style={{ color: "var(--cs-text-primary)", letterSpacing: "-0.02em" }}
+                      >
+                        {q}
+                      </span>
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--cs-border-default)] text-[var(--brand-forest)] transition-colors duration-300 group-data-[state=open]:border-[var(--brand-forest)] group-data-[state=open]:bg-[var(--brand-forest)] group-data-[state=open]:text-[var(--brand-white)]">
+                        <PlusIcon
+                          size={14}
+                          weight="bold"
+                          aria-hidden
+                          className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[state=open]:rotate-45"
+                        />
+                      </span>
+                    </AccordionPrimitive.Trigger>
+                  </AccordionPrimitive.Header>
+                  <AccordionContent className="pb-6 pl-11">
                     <p
-                      className="type-body font-semibold"
-                      style={{ color: "var(--cs-accent-text)" }}
-                    >
-                      {qa.short}
-                    </p>
-                    <p
-                      className="type-caption mt-1.5"
+                      className="max-w-[56ch] text-base md:text-lg"
                       style={{ color: "var(--cs-text-secondary)" }}
                     >
-                      {qa.detail}
+                      {a}
                     </p>
-                  </dd>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </dl>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </div>
       </div>
+
+      <style>{`
+        /* ── Aurora blobs ── */
+        .faq-blob {
+          /* Soft by construction (radial gradient), not by a blur filter: a
+             filter on a moving layer is recomputed every frame. Only
+             translate animates, so each blob stays one cached texture. */
+          position: absolute;
+          z-index: -1;
+          border-radius: 9999px;
+          will-change: transform;
+          pointer-events: none;
+        }
+        .faq-blob-1 { width: 420px; height: 420px; left: -170px; bottom: -190px; background: radial-gradient(closest-side, color-mix(in srgb, #1b3a24 50%, transparent), transparent); animation: faq-drift-1 16s ease-in-out infinite alternate; }
+        .faq-blob-2 { width: 380px; height: 380px; right: -140px; top: -30px; background: radial-gradient(closest-side, color-mix(in srgb, #a7d129 55%, transparent), transparent); animation: faq-drift-2 19s ease-in-out infinite alternate; }
+        .faq-blob-3 { width: 360px; height: 360px; left: 25%; top: 35%; background: radial-gradient(closest-side, #dcebb4, transparent); animation: faq-drift-3 13s ease-in-out infinite alternate; }
+        @keyframes faq-drift-1 { to { transform: translate3d(90px, -60px, 0); } }
+        @keyframes faq-drift-2 { to { transform: translate3d(-110px, 80px, 0); } }
+        @keyframes faq-drift-3 { to { transform: translate3d(-80px, -90px, 0); } }
+
+        /* ── Glowing orb avatar: a lit sphere plus a soft halo that breathes. ── */
+        .faq-orb {
+          background: radial-gradient(circle at 32% 28%, #f5f9ec 0%, #a7d129 38%, #1b3a24 100%);
+        }
+        .faq-orb::after {
+          content: "";
+          position: absolute;
+          inset: -6px;
+          z-index: -1;
+          border-radius: 9999px;
+          background: radial-gradient(circle, color-mix(in srgb, #a7d129 70%, transparent), transparent 70%);
+          animation: faq-halo 2.6s ease-in-out infinite;
+        }
+        @keyframes faq-halo { 0%, 100% { transform: scale(0.85); opacity: 0.6; } 50% { transform: scale(1.25); opacity: 1; } }
+
+        /* Sent pops in at once; dots show 0.25s to 0.95s; the reply lands at 0.95s. */
+        .faq-sent { transform-origin: bottom right; animation: faq-pop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+        .faq-reply { transform-origin: bottom left; animation: faq-pop 460ms cubic-bezier(0.34, 1.4, 0.64, 1) 950ms both; }
+        .faq-typing { transform-origin: bottom left; animation: faq-typing 950ms ease both; }
+        .faq-dot { animation: faq-dot 900ms ease-in-out infinite; }
+        @keyframes faq-pop {
+          from { opacity: 0; transform: translateY(8px) scale(0.92); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes faq-typing {
+          0%, 25% { opacity: 0; transform: scale(0.8); }
+          38%, 90% { opacity: 1; transform: none; }
+          100% { opacity: 0; transform: scale(0.9); }
+        }
+        @keyframes faq-dot {
+          0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+          30% { transform: translateY(-3px); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .faq-sent, .faq-reply, .faq-dot, .faq-blob, .faq-orb::after { animation: none; }
+          .faq-typing { display: none; }
+        }
+      `}</style>
     </section>
   );
 };
