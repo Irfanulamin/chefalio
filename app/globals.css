@@ -14,10 +14,9 @@ html {
   }
 }
 
-@custom-variant dark (&:is(.dark *));
 
 body {
-  font-family: var(--font-dm-sans, ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-geist, ui-sans-serif, system-ui, sans-serif);
 }
 
 
@@ -47,289 +46,146 @@ body {
   --radius-xl: calc(var(--radius) * 1.4);
 
   /* fonts */
-  --font-sans: var(--font-dm-sans);      /* default font-sans => DM Sans */
+  --font-sans: var(--font-geist);      /* default font-sans => Geist */
   --font-pinyon-script: var(--font-pinyon); /* use with class: font-pinyon-script */
+  --font-caveat: var(--font-caveat-src); /* use with class: font-caveat */
 }
 
 body {
-  font-family: var(--font-dm-sans);
+  font-family: var(--font-geist);
 }
 
-/* LIGHT MODE */
+/* ═══════════════════════════════════════════════════════════════════════
+   PALETTE: six colours, plus one red kept only for errors and destructive
+   actions. Everything below is one of these or a mix of two of them;
+   don't add a hex that isn't here.
+   ═══════════════════════════════════════════════════════════════════════ */
 :root {
-  --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
+  color-scheme: light;
 
-  --primary: #A7D129;
-  --primary-foreground: #000;
+  --brand-forest: #1b3a24; /* dark green */
+  --brand-lime: #a7d129;   /* primary */
+  --brand-sage: #dcebb4;   /* subtle green */
+  --brand-mist: #f5f9ec;   /* whitish subtle green */
+  --brand-white: #ffffff;
+  --brand-ink: #111110;    /* black */
+  --brand-red: #b0342f;    /* errors and destructive actions only */
 
-  --secondary: #616F39;
-  --secondary-foreground: #fff;
+  --background: var(--brand-white);
+  --foreground: var(--brand-ink);
 
-  --muted: #3E432E;
-  --muted-foreground: #6b7280;
+  --primary: var(--brand-lime);
+  --primary-foreground: var(--brand-ink);
 
-  --accent: #EEFABD;
-  --accent-foreground: #000;
+  --secondary: var(--brand-forest);
+  --secondary-foreground: var(--brand-white);
 
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #A7D129;
+  --muted: var(--brand-mist);
+  --muted-foreground: color-mix(in oklab, var(--brand-ink) 62%, var(--brand-white));
+
+  --accent: var(--brand-sage);
+  --accent-foreground: var(--brand-ink);
+
+  --destructive: var(--brand-red);
+
+  --border: color-mix(in oklab, var(--brand-forest) 13%, var(--brand-white));
+  --input: color-mix(in oklab, var(--brand-forest) 16%, var(--brand-white));
+  --ring: var(--brand-lime);
 
   --radius: 0.625rem;
 
-  /* Chefalio surface tokens (non-landing pages) */
-  --cs-surface-1: #ffffff;
-  --cs-surface-2: #f9f9f7;
-  --cs-surface-3: #f2f2ef;
-  --cs-text-primary: #111110;
-  --cs-text-secondary: #6b6b68;
-  --cs-text-tertiary: #a0a09d;
-  --cs-border-subtle: #e8e8e5;
-  --cs-border-default: #d4d4cf;
-  --cs-accent: #A7D129;
-  --cs-accent-muted: rgba(167,209,41,0.1);
-  /* Readable accent for text. The raw brand lime fails contrast on white,
-     so light mode uses a deepened olive and dark mode brightens it. */
-  --cs-accent-text: #4d6b16;
+  /* Surfaces */
+  --cs-surface-1: var(--brand-white);
+  --cs-surface-2: var(--brand-mist);
+  --cs-surface-3: color-mix(in oklab, var(--brand-sage) 45%, var(--brand-mist));
 
-  /* Completion ticks — a step checked off, a filter that landed.
-     Light mode fills the dot with brand lime and knocks the check out in
-     black. Dark mode inverts it: a solid lime dot is a loud blob on a
-     near-black card, and a black check on it disappears into the surface
-     behind. There the dot becomes a muted lime chip and the check carries
-     the colour itself. */
-  --cs-check-fill: var(--primary);
-  --cs-check-mark: #000;
-  --cs-check-edge: rgba(0, 0, 0, 0);
+  /* Text: ink, and ink thinned toward white for the quieter steps. */
+  --cs-text-primary: var(--brand-ink);
+  --cs-text-secondary: color-mix(in oklab, var(--brand-ink) 64%, var(--brand-white));
+  --cs-text-tertiary: color-mix(in oklab, var(--brand-ink) 42%, var(--brand-white));
 
-  /* ── Materials ────────────────────────────────────────────────────────
-     Translucent layers that float above content rather than consuming a
-     strip of it. Weight encodes hierarchy: thin for chips and controls,
-     thick for structural chrome. Never stack thin on thin. */
-  --cs-material-thin: rgba(255, 255, 255, 0.5);
-  --cs-material-regular: rgba(255, 255, 255, 0.68);
-  --cs-material-thick: rgba(255, 255, 255, 0.86);
-  --cs-material-edge: rgba(255, 255, 255, 0.7);
+  --cs-border-subtle: color-mix(in oklab, var(--brand-forest) 9%, var(--brand-white));
+  --cs-border-default: color-mix(in oklab, var(--brand-forest) 18%, var(--brand-white));
+
+  --cs-accent: var(--brand-lime);
+  --cs-accent-muted: color-mix(in oklab, var(--brand-lime) 12%, transparent);
+  /* Lime fails contrast as text on white; dark green carries "accent" text. */
+  --cs-accent-text: var(--brand-forest);
+
+  --cs-check-fill: var(--brand-lime);
+  --cs-check-mark: var(--brand-ink);
+  --cs-check-edge: transparent;
+
+  /* ── Materials ──────────────────────────────────────────────────────── */
+  --cs-material-thin: color-mix(in oklab, var(--brand-white) 50%, transparent);
+  --cs-material-regular: color-mix(in oklab, var(--brand-white) 68%, transparent);
+  --cs-material-thick: color-mix(in oklab, var(--brand-white) 86%, transparent);
+  --cs-material-edge: color-mix(in oklab, var(--brand-white) 70%, transparent);
   --cs-material-blur: 14px;
-  --cs-scrim: rgba(17, 17, 16, 0.28);
+  --cs-scrim: color-mix(in oklab, var(--brand-ink) 28%, transparent);
 
-  /* Bigger surfaces read as thicker: more blur, deeper shadow. */
-  --cs-shadow-chip: 0 1px 2px rgba(17, 17, 16, 0.05);
-  --cs-shadow-card: 0 1px 2px rgba(17, 17, 16, 0.04),
-    0 10px 28px -14px rgba(17, 17, 16, 0.14);
-  --cs-shadow-float: 0 2px 6px rgba(17, 17, 16, 0.06),
-    0 28px 68px -28px rgba(17, 17, 16, 0.3);
+  --cs-shadow-chip: 0 1px 2px color-mix(in oklab, var(--brand-forest) 6%, transparent);
+  --cs-shadow-card: 0 1px 2px color-mix(in oklab, var(--brand-forest) 5%, transparent),
+    0 10px 28px -14px color-mix(in oklab, var(--brand-forest) 18%, transparent);
+  --cs-shadow-float: 0 2px 6px color-mix(in oklab, var(--brand-forest) 7%, transparent),
+    0 28px 68px -28px color-mix(in oklab, var(--brand-forest) 34%, transparent);
 
-  /* ── Interaction states ───────────────────────────────────────────────
-     The authenticated app has far more interactive surface than the
-     landing page, so the states it can be in are named once here rather
-     than re-picked per component. Every product control draws its
-     hover / active / selected / focus appearance from these four, which
-     is what makes a button in Settings and a chip in Recipes feel like
-     the same control family. */
-  --cs-hover: rgba(17, 17, 16, 0.04);
-  --cs-active: rgba(17, 17, 16, 0.07);
+  /* ── Interaction states ─────────────────────────────────────────────── */
+  --cs-hover: color-mix(in oklab, var(--brand-forest) 5%, transparent);
+  --cs-active: color-mix(in oklab, var(--brand-forest) 9%, transparent);
   --cs-selected: var(--cs-accent-muted);
-  --cs-focus-ring: color-mix(in oklab, var(--primary) 55%, transparent);
+  --cs-focus-ring: color-mix(in oklab, var(--brand-lime) 55%, transparent);
 
-  /* ── Status ───────────────────────────────────────────────────────────
-     Difficulty pills, order states and validation used to be hardcoded
-     Tailwind pastels (#dcfce7 on #15803d and friends). Those are light-
-     mode literals: in dark mode a mint chip stayed mint, glowing off a
-     near-black card. Each status is a triplet — a muted fill, a legible
-     foreground, a hairline edge — and dark mode restates all three
-     rather than inheriting a colour designed for white. */
-  --cs-success-bg: #e7f6ec;
-  --cs-success-fg: #1a7f42;
-  --cs-success-edge: rgba(26, 127, 66, 0.22);
+  /* ── Status: greens carry good/neutral news, red only means trouble. ── */
+  --cs-success-bg: var(--brand-sage);
+  --cs-success-fg: var(--brand-forest);
+  --cs-success-edge: color-mix(in oklab, var(--brand-forest) 22%, transparent);
 
-  --cs-warning-bg: #fbf2dd;
-  --cs-warning-fg: #8a6212;
-  --cs-warning-edge: rgba(138, 98, 18, 0.22);
+  --cs-warning-bg: color-mix(in oklab, var(--brand-lime) 30%, var(--brand-white));
+  --cs-warning-fg: var(--brand-ink);
+  --cs-warning-edge: color-mix(in oklab, var(--brand-ink) 18%, transparent);
 
-  --cs-danger-bg: #fbeaea;
-  --cs-danger-fg: #b0342f;
-  --cs-danger-edge: rgba(176, 52, 47, 0.22);
+  --cs-danger-bg: color-mix(in oklab, var(--brand-red) 9%, var(--brand-white));
+  --cs-danger-fg: var(--brand-red);
+  --cs-danger-edge: color-mix(in oklab, var(--brand-red) 22%, transparent);
 
-  --cs-info-bg: #e9eef7;
-  --cs-info-fg: #395a91;
-  --cs-info-edge: rgba(57, 90, 145, 0.22);
+  --cs-info-bg: var(--brand-mist);
+  --cs-info-fg: var(--brand-forest);
+  --cs-info-edge: color-mix(in oklab, var(--brand-forest) 18%, transparent);
 
-  /* A fifth status step for admin consoles that need more than four KPI
-     hues before anything repeats. Derived from --cv-4 via color-mix rather
-     than a hand-picked hex, so it re-steps for dark mode automatically
-     the same way --cv-4 itself does — one definition, both themes. */
-  --cs-violet-bg: color-mix(in oklab, var(--cv-4) 12%, var(--cs-surface-2));
-  --cs-violet-fg: var(--cv-4);
-  --cs-violet-edge: color-mix(in oklab, var(--cv-4) 30%, transparent);
+  /* Was violet; now a deeper sage so admin KPIs stay on-palette. */
+  --cs-violet-bg: color-mix(in oklab, var(--brand-forest) 10%, var(--brand-mist));
+  --cs-violet-fg: color-mix(in oklab, var(--brand-forest) 80%, var(--brand-ink));
+  --cs-violet-edge: color-mix(in oklab, var(--brand-forest) 28%, transparent);
 
-  /* "Loved" is affection, not an error — it gets its own hue so it never
-     reads as the danger state sitting next to it. */
-  --cs-love: #d9455f;
-  --cs-love-bg: rgba(217, 69, 95, 0.1);
+  /* "Loved" uses the one red, softened so it never reads as an error chip. */
+  --cs-love: var(--brand-red);
+  --cs-love-bg: color-mix(in oklab, var(--brand-red) 10%, transparent);
 
-  /* ── Data visualisation ────────────────────────────────────────────────
-     The lead series colour is Chefalio lime, so a screenshot of the studio
-     is recognisably ours. But raw #A7D129 is a chrome colour, not a data
-     colour: it measures 1.7:1 on a light card, which makes a lime bar on
-     white a pale smear you have to hunt for.
+  /* ── Data visualisation: palette steps only. The studio runs on 1 and 2. */
+  --cv-1: var(--brand-forest);
+  --cv-2: color-mix(in oklab, var(--brand-lime) 80%, var(--brand-forest));
+  --cv-3: var(--brand-ink);
+  --cv-4: color-mix(in oklab, var(--brand-forest) 55%, var(--brand-white));
+  --cv-5: var(--brand-lime);
+  --cv-6: color-mix(in oklab, var(--brand-sage) 70%, var(--brand-forest));
+  --cv-7: color-mix(in oklab, var(--brand-ink) 45%, var(--brand-white));
+  --cv-8: var(--brand-red);
 
-     So the *hue* is the brand and the *step* is per theme — exactly the
-     trick --cs-accent-text already plays for lime text. Light mode deepens
-     it to an olive-lime that clears 3:1; dark mode brightens it back
-     towards the brand. Both steps read unmistakably as "the lime one".
+  --cv-ord-1: color-mix(in oklab, var(--brand-lime) 70%, var(--brand-forest));
+  --cv-ord-2: color-mix(in oklab, var(--brand-lime) 35%, var(--brand-forest));
+  --cv-ord-3: var(--brand-forest);
 
-     Slot 2 is blue, deliberately the far side of the wheel from lime: the
-     two must stay apart under protanopia and deuteranopia, which rules out
-     the orange/yellow that would otherwise pair nicely with it.
-
-     Slots 3–8 exist for completeness and are validated, but the studio
-     runs on the first two. Every value below is checked against
-     --cs-surface-2 for lightness band, chroma floor, adjacent-pair CVD
-     separation, normal-vision separation and contrast. */
-  --cv-1: #6f9410; /* Chefalio lime — light step, 3.4:1 on the card */
-  --cv-2: #2a78d6; /* blue    */
-  --cv-3: #eb6834; /* orange  */
-  --cv-4: #4a3aa7; /* violet  */
-  --cv-5: #1baf7a; /* aqua    */
-  --cv-6: #e87ba4; /* magenta */
-  --cv-7: #eda100; /* yellow  */
-  --cv-8: #e34948; /* red     */
-
-  /* Ordinal ramp — the brand hue at three steps, low → high magnitude.
-     Light mode runs light → dark; the lightest step still clears 2:1. */
-  --cv-ord-1: #8ba634;
-  --cv-ord-2: #6f9410;
-  --cv-ord-3: #3f5608;
-
-  /* Chart chrome. Grid and axis are recessive by design — the data is the
-     only thing on the card allowed to have weight. */
-  --cv-grid: #e8e8e5;
-  --cv-axis: #d4d4cf;
-  --cv-label: #86857f;
+  --cv-grid: var(--cs-border-subtle);
+  --cv-axis: var(--cs-border-default);
+  --cv-label: var(--cs-text-tertiary);
   --cv-fill-strong: 0.16;
   --cv-fill-soft: 0.02;
 
-  /* Status — reserved. Never doubles as a series colour. */
-  --cv-good: #0ca30c;
-  --cv-warning: #fab219;
-  --cv-serious: #ec835a;
-  --cv-critical: #d03b3b;
-}
-
-/* DARK MODE */
-.dark {
-  --background: #0f0f0f;
-  --foreground: oklch(0.96 0 0);
-
-  --primary: #A7D129;
-  --primary-foreground: #000;
-
-  --secondary: #1a1a1a;
-  --secondary-foreground: #f5f5f5;
-
-  --muted: #161616;
-  --muted-foreground: #9ca3af;
-
-  --accent: #1f2a12;
-  --accent-foreground: #eaffc7;
-
-  --border: #262626;
-  --input: #262626;
-  --ring: #A7D129;
-
-  /* Chefalio surface tokens — dark overrides */
-  --cs-surface-1: #0f0f0f;
-  --cs-surface-2: #161614;
-  --cs-surface-3: #1e1e1b;
-  --cs-text-primary: #f0f0ee;
-  --cs-text-secondary: #9a9a96;
-  --cs-text-tertiary: #64645f;
-  --cs-border-subtle: #2a2a27;
-  --cs-border-default: #383835;
-  --cs-accent: #A7D129;
-  --cs-accent-muted: rgba(167, 209, 41, 0.12);
-  --cs-accent-text: #B8DE4A;
-
-  --cs-check-fill: rgba(167, 209, 41, 0.16);
-  --cs-check-mark: var(--primary);
-  --cs-check-edge: rgba(167, 209, 41, 0.45);
-
-  /* Materials — dark overrides. Dark materials lean on luminance rather
-     than white veil, and keep a bright top edge so the surface still
-     reads as glass catching light. */
-  --cs-material-thin: rgba(28, 28, 26, 0.5);
-  --cs-material-regular: rgba(22, 22, 20, 0.66);
-  --cs-material-thick: rgba(16, 16, 15, 0.86);
-  --cs-material-edge: rgba(255, 255, 255, 0.08);
-  --cs-material-blur: 14px;
-  --cs-scrim: rgba(0, 0, 0, 0.5);
-
-  --cs-shadow-chip: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --cs-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35),
-    0 10px 28px -14px rgba(0, 0, 0, 0.6);
-  --cs-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4),
-    0 28px 68px -28px rgba(0, 0, 0, 0.8);
-
-  /* Interaction states — dark lifts with light rather than darkening. */
-  --cs-hover: rgba(255, 255, 255, 0.05);
-  --cs-active: rgba(255, 255, 255, 0.09);
-  --cs-selected: var(--cs-accent-muted);
-  --cs-focus-ring: color-mix(in oklab, var(--primary) 60%, transparent);
-
-  /* Status — dark mode drops the fill to a low-alpha wash of its own hue
-     and brightens the foreground, so a pill reads as a tinted piece of
-     the card rather than a light sticker pasted onto it. */
-  --cs-success-bg: rgba(58, 176, 106, 0.16);
-  --cs-success-fg: #6ed99b;
-  --cs-success-edge: rgba(110, 217, 155, 0.28);
-
-  --cs-warning-bg: rgba(214, 160, 46, 0.16);
-  --cs-warning-fg: #e6be62;
-  --cs-warning-edge: rgba(230, 190, 98, 0.28);
-
-  --cs-danger-bg: rgba(224, 88, 82, 0.16);
-  --cs-danger-fg: #f08d88;
-  --cs-danger-edge: rgba(240, 141, 136, 0.28);
-
-  --cs-info-bg: rgba(110, 150, 214, 0.16);
-  --cs-info-fg: #9fbcec;
-  --cs-info-edge: rgba(159, 188, 236, 0.28);
-
-  --cs-love: #f2687f;
-  --cs-love-bg: rgba(242, 104, 127, 0.14);
-
-  /* ── Data visualisation — dark ─────────────────────────────────────────
-     The same hues re-stepped for the dark card, not an automatic flip of
-     the light values. Lime climbs back towards the brand here: on a
-     near-black surface it can be bright without glaring, which is where
-     the studio looks most like itself. All clear 3:1 on --cs-surface-2. */
-  --cv-1: #8ab01f; /* Chefalio lime — dark step */
-  --cv-2: #3987e5;
-  --cv-3: #d95926;
-  --cv-4: #9085e9;
-  --cv-5: #199e70;
-  --cv-6: #d55181;
-  --cv-7: #c98500;
-  --cv-8: #e66767;
-
-  /* Ordinal ramp inverts on dark: low → high runs dark → light, so the
-     brightest step still means "most". */
-  --cv-ord-1: #48610d;
-  --cv-ord-2: #8ab01f;
-  --cv-ord-3: #c2dd72;
-
-  --cv-grid: #2a2a27;
-  --cv-axis: #383835;
-  --cv-label: #7c7b76;
-  --cv-fill-strong: 0.22;
-  --cv-fill-soft: 0.03;
-
-  --cv-good: #0ca30c;
-  --cv-warning: #fab219;
-  --cv-serious: #ec835a;
-  --cv-critical: #d03b3b;
+  --cv-good: var(--brand-forest);
+  --cv-warning: var(--brand-lime);
+  --cv-serious: color-mix(in oklab, var(--brand-red) 60%, var(--brand-white));
+  --cv-critical: var(--brand-red);
 }
 
 @layer base {
@@ -403,22 +259,6 @@ body {
   font-weight: 500;
   background-color: var(--cs-surface-3);
   color: var(--cs-text-secondary);
-}
-
-/* Dark-mode badge overrides */
-.dark .badge-success {
-  background-color: rgba(34, 197, 94, 0.15);
-  color: #86efac;
-}
-
-.dark .badge-warning {
-  background-color: rgba(234, 179, 8, 0.15);
-  color: #fde047;
-}
-
-.dark .badge-error {
-  background-color: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -518,33 +358,10 @@ body {
 .landing-root {
   position: relative;
   isolation: isolate;
+  /* Plain base only. The page's soft light now comes from .landing-glow in
+     app/page.tsx, which fades in below the hero; a second gradient here ran
+     under the hero and showed as a hard line where the hero ended.  */
   background-color: var(--cs-surface-1);
-  background-image:
-    radial-gradient(
-      ellipse 70% 12% at 8% 3%,
-      var(--cs-accent-muted),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 60% 10% at 94% 21%,
-      color-mix(in oklab, var(--primary) 8%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 65% 11% at 6% 44%,
-      var(--cs-accent-muted),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 60% 10% at 96% 63%,
-      color-mix(in oklab, var(--secondary) 9%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 70% 12% at 50% 88%,
-      var(--cs-accent-muted),
-      transparent 62%
-    );
 }
 
 /* Bands, not blocks. `surface-raised` tints translucently and fades out at
@@ -642,18 +459,6 @@ body {
   color: var(--cs-accent-text);
 }
 
-.dark .brand-tile {
-  background: linear-gradient(
-    145deg,
-    color-mix(in oklab, var(--primary) 16%, var(--cs-surface-3)),
-    var(--cs-surface-2)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 6px 16px -10px rgba(0, 0, 0, 0.7);
-  border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
-  color: var(--primary);
-}
 
 /* Vibrancy: text over a translucent, shifting backdrop needs more weight
    and a hair more tracking than the same text on a solid surface. */
