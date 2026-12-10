@@ -9,6 +9,7 @@ import {
 } from "@/components/common/AuthBits";
 import { AuthField } from "@/components/common/AuthField";
 import { OAuthButtons } from "@/components/common/OAuthButtons";
+import { DemoRoles } from "@/components/common/AuthStage";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -16,33 +17,15 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import {
-  ArrowClockwiseIcon,
-  ChefHatIcon,
-  LockIcon,
-  ShieldCheckIcon,
-  UserIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr";
 
 // Fixed accounts from `seed-demo-accounts.js`, one per role — so anyone
 // reviewing the project can get into every dashboard without registering
 // or being handed real credentials out of band.
 const DEMO_ACCOUNTS = [
-  {
-    role: "User",
-    usernameOrEmail: "user@chefalio-demo.com",
-    icon: UserIcon,
-  },
-  {
-    role: "Chef",
-    usernameOrEmail: "chef@chefalio-demo.com",
-    icon: ChefHatIcon,
-  },
-  {
-    role: "Admin",
-    usernameOrEmail: "admin@chefalio-demo.com",
-    icon: ShieldCheckIcon,
-  },
+  { role: "User", usernameOrEmail: "user@chefalio-demo.com" },
+  { role: "Chef", usernameOrEmail: "chef@chefalio-demo.com" },
+  { role: "Admin", usernameOrEmail: "admin@chefalio-demo.com" },
 ] as const;
 const DEMO_PASSWORD = "Chefalio123!";
 
@@ -95,7 +78,6 @@ function LoginForm() {
       placeholder: "you@example.com",
       type: "text",
       autoComplete: "username",
-      icon: UserIcon,
     },
     {
       name: "password",
@@ -103,7 +85,6 @@ function LoginForm() {
       placeholder: "Your password",
       type: "password",
       autoComplete: "current-password",
-      icon: LockIcon,
     },
   ];
 
@@ -117,7 +98,8 @@ function LoginForm() {
     }
   };
 
-  const handleDemoLogin = async (account: (typeof DEMO_ACCOUNTS)[number]) => {
+  const handleDemoLogin = async (role: (typeof DEMO_ACCOUNTS)[number]["role"]) => {
+    const account = DEMO_ACCOUNTS.find((a) => a.role === role)!;
     setDemoRole(account.role);
     try {
       await login({
@@ -136,6 +118,23 @@ function LoginForm() {
     }
   };
 
+  // Desktop: the demo panel is already beside the form, so flash it rather
+  // than jump. Mobile: let the anchor scroll down to it.
+  const pulseDemo = (e: React.MouseEvent) => {
+    const el = document.getElementById("demo");
+    if (!el || !window.matchMedia("(min-width: 1024px)").matches) return;
+    e.preventDefault();
+    const panel = el.closest("[data-stage]") as HTMLElement | null;
+    panel?.animate(
+      [
+        { boxShadow: "0 0 0 0 rgb(167 209 41 / 0)" },
+        { boxShadow: "0 0 0 8px rgb(167 209 41 / 0.55)" },
+        { boxShadow: "0 0 0 0 rgb(167 209 41 / 0)" },
+      ],
+      { duration: 900, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+  };
+
   const justReset = searchParams.get("reset") === "success";
   const oauthError = searchParams.get("error");
 
@@ -151,8 +150,25 @@ function LoginForm() {
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to get to your library, your saved recipes, and your dashboard."
+      title="Welcome back."
+      subtitle={
+        <>
+          Sign in to your saved recipes, cookbooks and dashboard.
+          <a
+            href="#demo"
+            onClick={pulseDemo}
+            className="mt-3 flex w-fit items-center gap-1.5 text-[15px] font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-current"
+            style={{ color: "var(--brand-forest)" }}
+          >
+            Just exploring? Use a demo account
+            <span aria-hidden className="lg:hidden">↓</span>
+            <span aria-hidden className="hidden lg:inline">→</span>
+          </a>
+        </>
+      }
+      stage={<DemoRoles onPick={handleDemoLogin} pending={demoRole} />}
+      stageOnMobile
+      stageShape="tall"
       footer={
         <>
           Don&apos;t have an account? <AuthLink href="/sign-up">Sign up</AuthLink>
@@ -218,7 +234,7 @@ function LoginForm() {
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="type-caption font-medium transition-opacity duration-150 hover:opacity-70"
+              className="text-[14px] font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-current"
               style={{ color: "var(--cs-text-secondary)" }}
             >
               Forgot your password?
@@ -231,46 +247,8 @@ function LoginForm() {
         </form>
 
         <div>
-          <AuthDivider label="or continue with" />
-          <div className="space-y-2">
-            <OAuthButtons />
-
-            {/* Fixed seeded accounts, not a real auth path — grouped under
-                the same "continue with" divider rather than getting a
-                second label of their own, so they read as one more option
-                in that row instead of a separate feature. */}
-            <div className="grid grid-cols-1 gap-2">
-              {DEMO_ACCOUNTS.map((account) => {
-                const Icon = account.icon;
-                const pending = demoRole === account.role;
-                const disabled = demoRole !== null;
-                return (
-                  <button
-                    key={account.role}
-                    type="button"
-                    onClick={() => handleDemoLogin(account)}
-                    disabled={disabled}
-                    title={`Try the demo as ${account.role.toLowerCase()}`}
-                    className="focus-ring type-caption inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium transition-colors duration-150 hover:bg-(--cs-hover) disabled:pointer-events-none disabled:opacity-55"
-                    style={{
-                      color: "var(--cs-text-secondary)",
-                      border: "1px solid var(--cs-border-default)",
-                    }}
-                  >
-                    {pending ? (
-                      <span
-                        aria-hidden
-                        className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent"
-                      />
-                    ) : (
-                      <Icon size={13} />
-                    )}
-                    Try as a demo {account.role.toLowerCase()}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <AuthDivider label="or" />
+          <OAuthButtons />
         </div>
       </div>
     </AuthLayout>

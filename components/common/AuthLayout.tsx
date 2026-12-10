@@ -1,178 +1,121 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
-import {
-  AUTH_PANELS,
-  cld,
-  type AuthPanel,
-} from "@/components/Home/imagery";
 import { Header } from "@/components/common/Header";
+import { STAGE_BG } from "@/components/common/AuthStage";
 
 interface AuthLayoutProps {
   /** Page heading. Say what this screen does, plainly. */
   title: string;
+  /** One short line under the heading. */
   subtitle?: React.ReactNode;
-  /** The form itself. Sits inside the card. */
+  /** The form itself. */
   children: React.ReactNode;
-  /** Small print under the card — the way out to the other auth screen. */
+  /** The way out to the other auth screen, under the form. */
   footer?: React.ReactNode;
-  /**
-   * The brand panel. One object rather than a src and a caption that can
-   * disagree — see `AUTH_PANELS`.
-   */
-  panel?: AuthPanel;
+  /** The interactive panel on the right (see AuthStage). Leave it out and
+      the form sits alone, centred: forgot and reset password need nothing else. */
+  stage?: React.ReactNode;
+  /** Show the stage under the form on small screens too. Off for the
+      purely illustrative ones, on when the stage holds real actions. */
+  stageOnMobile?: boolean;
+  /** "tall" makes the stage a narrow, phone-shaped panel. */
+  stageShape?: "wide" | "tall";
+  /** The stage brings its own surface (the sign-in flip card), so skip the panel. */
+  stageBare?: boolean;
 }
 
 /**
- * The shell every auth screen sits in.
- *
- * One bounded card rather than a full-height split screen: the photo used
- * to run the full viewport height as its own column, which made a short
- * form (forgot-password, one field) sit next to a wall of photograph. The
- * two now share a single card at a fixed max-width — photo on the left,
- * form on the right, both the same height as whichever is taller — so the
- * page reads as one composed object floating on the light field instead of
- * two independent panels racing each other to the edges of the window.
- *
- * The chrome above the card is the same fixed `Header` the marketing site
- * uses, not a stripped-down one-link bar. A one-off "Back to site" link
- * meant the theme toggle only existed off the auth screens — the same
- * navbar carries it everywhere else. `main` picks up the top padding the
- * header's `fixed` positioning takes out of flow, the same amount the
- * legal pages already clear it by.
+ * The shell every auth screen sits in, built from the landing page's
+ * vocabulary: the same header, a white page with a soft sage light at the
+ * top, a big tight heading, pill buttons. Form on the left; on the right a
+ * rounded forest "stage" that holds one small interactive
+ * piece per screen (demo roles, a live profile card, a mail preview, a
+ * password checklist, a verify mark), on a dark forest panel.
  */
 export default function AuthLayout({
   title,
   subtitle,
   children,
   footer,
-  panel = AUTH_PANELS.login,
+  stage,
+  stageOnMobile = false,
+  stageShape = "wide",
+  stageBare = false,
 }: AuthLayoutProps) {
-  const [imgLoaded, setImgLoaded] = useState(false);
   const reduce = useReducedMotion();
+  const enter = (delay: number) =>
+    reduce
+      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.2 } }
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: { type: "spring" as const, bounce: 0, duration: 0.6, delay },
+        };
 
   return (
-    <div className="auth-field min-h-svh">
+    <div
+      className="min-h-svh"
+      style={{
+        background:
+          "radial-gradient(70% 40% at 50% 0%, color-mix(in srgb, var(--brand-sage) 60%, transparent), transparent 70%), var(--brand-white)",
+      }}
+    >
       <Header />
 
-      <main className="flex min-h-svh items-center justify-center px-5 pb-14 pt-28 md:px-8 md:pt-32">
-        <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            reduce
-              ? { duration: 0.2 }
-              : { type: "spring", bounce: 0, duration: 0.5 }
-          }
-          /* `overflow-hidden` on this element is what clips both children
-             to the card's own corner radius — neither the photo half nor
-             the form half needs to know its own radius. */
-          className="material grid w-full overflow-hidden rounded-2xl lg:max-w-4xl lg:grid-cols-2 xl:max-w-5xl"
-        >
-          {/* Photo half — kept first in the DOM so the form and its
-              heading are what a screen reader or a crawler meets first;
-              `lg:order-1` is what actually puts it on the left visually. */}
-          <div
-            className="relative order-2 hidden min-h-[520px] lg:order-1 lg:block"
-            style={{ backgroundColor: "var(--cs-surface-3)" }}
+      <main className={`mx-auto grid min-h-svh w-full max-w-6xl items-center gap-10 px-5 pb-16 pt-32 md:px-8 lg:gap-16 lg:pt-36 ${stage ? "lg:grid-cols-2" : ""}`}>
+        {/* ── Form ─────────────────────────────────────────────── */}
+        <motion.div {...enter(0)} className={`w-full max-w-md justify-self-center ${stage ? "lg:justify-self-start" : ""}`}>
+          <h1
+            className="font-semibold"
+            style={{
+              color: "var(--cs-text-primary)",
+              fontSize: "clamp(2.25rem, 4.5vw, 3.25rem)",
+              lineHeight: 1.04,
+              letterSpacing: "-0.04em",
+            }}
           >
-            {!imgLoaded && (
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(135deg, color-mix(in oklab, var(--primary) 55%, transparent), var(--cs-surface-3))",
-                }}
-              />
-            )}
-            <Image
-              src={cld(panel.id, { w: 900, h: 1100 })}
-              alt={panel.alt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 32vw, 0px"
-              className={`object-cover transition-opacity duration-500 ${
-                imgLoaded ? "opacity-100" : "opacity-0"
-              }`}
-              onLoad={() => setImgLoaded(true)}
-              onError={() => setImgLoaded(true)}
-            />
-
-            {/* Flat neutral scrim, dark-to-transparent — just enough to
-                carry the white headline over whatever the photo is doing
-                underneath it. No brand tint: a name/time/rating chip and a
-                lime-mixed gradient here read as decoration borrowed from a
-                stock auth template, not as something that belongs to this
-                specific photo. */}
-            <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.24) 45%, transparent 75%)",
-              }}
-            />
-
-            <div className="absolute inset-x-0 bottom-0 p-8">
-              <h2
-                className="text-2xl font-bold text-white"
-                style={{ letterSpacing: "-0.03em", lineHeight: 1.14 }}
-              >
-                Cook from the pros.
-                <br />
-                Sell what you cook.
-              </h2>
-
-              <p
-                className="type-caption mt-3"
-                style={{ color: "rgba(255,255,255,0.82)" }}
-              >
-                Browsing is free. Cookbooks are a one-off price set by the
-                chef who wrote them, and they stay in your library for good.
-              </p>
-
-              <p
-                className="type-micro mt-5"
-                style={{ color: "rgba(255,255,255,0.62)" }}
-              >
-                Pictured: {panel.name}, by {panel.chef}
-              </p>
+            {title}
+          </h1>
+          {subtitle && (
+            <div className="mt-3 text-base md:text-lg" style={{ color: "var(--cs-text-secondary)" }}>
+              {subtitle}
             </div>
-          </div>
+          )}
 
-          {/* Form half */}
-          <div className="order-1 flex flex-col justify-center p-6 md:p-8 lg:order-2 lg:p-10">
-            <h1
-              className="type-heading"
-              style={{ color: "var(--cs-text-primary)" }}
-            >
-              {title}
-            </h1>
+          <div className="mt-8">{children}</div>
 
-            {subtitle && (
-              <div
-                className="type-body mt-2"
-                style={{ color: "var(--cs-text-secondary)" }}
-              >
-                {subtitle}
-              </div>
-            )}
-
-            <div className="mt-6">{children}</div>
-
-            {footer && (
-              <div
-                className="type-caption mt-6 text-center"
-                style={{ color: "var(--cs-text-secondary)" }}
-              >
-                {footer}
-              </div>
-            )}
-          </div>
+          {footer && (
+            <div className="mt-8 text-[15px]" style={{ color: "var(--cs-text-secondary)" }}>
+              {footer}
+            </div>
+          )}
         </motion.div>
+
+        {/* ── Stage ────────────────────────────────────────────── */}
+        {stage && (
+          <motion.div {...enter(0.08)} className={stageOnMobile ? "w-full" : "hidden w-full lg:block"}>
+            {stageBare ? stage : <AuthStagePanel tall={stageShape === "tall"}>{stage}</AuthStagePanel>}
+          </motion.div>
+        )}
       </main>
+    </div>
+  );
+}
+
+/** The stage: solid forest with one still lime glow in the top corner.
+    Its own look (not the FAQ's drifting mist), echoing the dark side of the
+    hero Aurora. Nothing animates here, so it costs nothing. */
+function AuthStagePanel({ children, tall }: { children: React.ReactNode; tall?: boolean }) {
+  return (
+    <div
+      data-stage
+      className={`relative isolate flex items-center justify-center overflow-hidden rounded-[32px] p-6 md:p-10 ${
+        tall ? "mx-auto min-h-[560px] max-w-[400px] lg:min-h-[680px]" : "min-h-[460px]"
+      }`}
+      style={{ background: STAGE_BG }}
+    >
+      <div className="relative w-full max-w-sm">{children}</div>
     </div>
   );
 }
