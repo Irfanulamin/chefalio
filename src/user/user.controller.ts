@@ -46,13 +46,21 @@ export class UserController {
     @Query('role') role?: 'user' | 'chef' | 'admin',
     @Query('search') search: string = '',
     @Query('isActive') isActiveStr?: string,
+    @Req() req?: Request & { user: { isDemo?: boolean } },
   ) {
     const isActive =
       isActiveStr === undefined ? undefined : isActiveStr === 'true';
     if (role && !['user', 'chef', 'admin'].includes(role)) {
       throw new BadRequestException('Invalid role filter');
     }
-    return this.userService.getAllUsers(page, limit, role, search, isActive);
+    return this.userService.getAllUsers(
+      page,
+      limit,
+      role,
+      search,
+      isActive,
+      req?.user.isDemo === true,
+    );
   }
 
   @UseGuards(AuthGuard, RolesGuard)
@@ -96,8 +104,11 @@ export class UserController {
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.Admin)
   @Get('/:id')
-  getUser(@Param('id', ParseObjectIdPipe) id: string) {
-    return this.userService.getUserById(id);
+  getUser(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Req() req: Request & { user: { isDemo?: boolean } },
+  ) {
+    return this.userService.getUserById(id, req.user.isDemo === true);
   }
 
   @Delete('/:id')

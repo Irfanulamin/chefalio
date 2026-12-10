@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+/** Every email goes out from this one address on the Resend-verified domain. */
+const MAIL_FROM = 'Crumb Support <support-crumb@irfanulamin.dev>';
+
 @Injectable()
 export class MailService {
   private resend: Resend;
@@ -20,7 +23,7 @@ export class MailService {
 
     try {
       await this.resend.emails.send({
-        from: 'Chefalio Support <no-reply@chefalio.xyz>',
+        from: MAIL_FROM,
         to,
         subject: 'Password Reset Instructions',
         html: `
@@ -78,14 +81,14 @@ export class MailService {
   ) {
     try {
       await this.resend.emails.send({
-        from: 'Chefalio Support <no-reply@chefalio.xyz>',
+        from: MAIL_FROM,
         to,
         subject: 'Verify Your Email Address',
         html: `
 <div style="font-family: Arial, Helvetica, sans-serif; background-color:#f4f6f8; padding:40px 0;">
   <div style="max-width:600px; margin:auto; background:#ffffff; padding:30px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.05);">
 
-    <h2 style="color:#333; margin-bottom:10px;">Welcome to Chefalio, ${fullName}!</h2>
+    <h2 style="color:#333; margin-bottom:10px;">Welcome to Crumb, ${fullName}!</h2>
 
     <p style="color:#555; font-size:16px; line-height:1.6;">
       Thanks for signing up. Please verify your email address to activate your account.
@@ -136,7 +139,7 @@ export class MailService {
   ) {
     try {
       await this.resend.emails.send({
-        from: 'Chefalio Support <no-reply@chefalio.xyz>',
+        from: MAIL_FROM,
         to,
         subject: 'Your Cookbook Purchase Receipt',
         html: `<!-- Preheader (hidden preview text in inbox) -->

@@ -25,7 +25,9 @@ import { Role, Roles } from '../auth/roles.decorator';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { Throttle } from '@nestjs/throttler';
 
-type AuthRequest = Request & { user: { sub: string; role: string } };
+type AuthRequest = Request & {
+  user: { sub: string; role: string; isDemo?: boolean };
+};
 
 @Controller('chef-applications')
 export class ChefApplicationController {
@@ -96,34 +98,32 @@ export class ChefApplicationController {
     @Query('status') status?: string,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
     @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit?: number,
+    @Req() req?: AuthRequest,
   ) {
-    return this.service.findAll(status, page, limit);
+    return this.service.findAll(status, page, limit, req?.user.isDemo === true);
   }
 
   /** Admin: summary stats */
   @Get('stats')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.Admin)
-  getStats() {
-    return this.service.getStats();
+  getStats(@Req() req: AuthRequest) {
+    return this.service.getStats(req.user.isDemo === true);
   }
 
   /** Admin: single application */
   @Get(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.Admin)
-  findOne(@Param('id', ParseObjectIdPipe) id: string) {
-    return this.service.findOne(id);
+  findOne(@Param('id', ParseObjectIdPipe) id: string, @Req() req: AuthRequest) {
+    return this.service.findOne(id, req.user.isDemo === true);
   }
 
   /** Admin: approve application */
   @Patch(':id/approve')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.Admin)
-  approve(
-    @Param('id', ParseObjectIdPipe) id: string,
-    @Req() req: AuthRequest,
-  ) {
+  approve(@Param('id', ParseObjectIdPipe) id: string, @Req() req: AuthRequest) {
     return this.service.approve(req.user.sub, id);
   }
 

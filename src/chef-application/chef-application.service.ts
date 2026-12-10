@@ -14,6 +14,8 @@ import { CloudinaryService } from '../services/cloudinary.service';
 import { CreateChefApplicationDto } from './dto/create-chef-application.dto';
 import { RejectApplicationDto } from './dto/reject-application.dto';
 
+import { demoUserIds } from '../common/demo-visibility';
+
 @Injectable()
 export class ChefApplicationService {
   private readonly logger = new Logger(ChefApplicationService.name);
@@ -180,8 +182,17 @@ export class ChefApplicationService {
     };
   }
 
-  async findAll(status?: string, page = 1, limit = 20) {
-    const filter: Record<string, unknown> = {};
+  /** For a demo admin: applications from demo accounts only (see demoUserIds). */
+  private async demoFilter(viewerIsDemo: boolean) {
+    return viewerIsDemo
+      ? { userId: { $in: await demoUserIds(this.applicationModel.db) } }
+      : {};
+  }
+
+  async findAll(status?: string, page = 1, limit = 20, viewerIsDemo = false) {
+    const filter: Record<string, unknown> = {
+      ...(await this.demoFilter(viewerIsDemo)),
+    };
     if (status) filter.status = status;
 
     const [data, total] = await Promise.all([
@@ -202,9 +213,9 @@ export class ChefApplicationService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, viewerIsDemo = false) {
     const application = await this.applicationModel
-      .findById(id)
+      .findOne({ _id: id, ...(await this.demoFilter(viewerIsDemo)) })
       .populate('userId', 'fullName username email profile_url')
       .populate('reviewedBy', 'fullName username')
       .lean();
@@ -285,11 +296,12 @@ export class ChefApplicationService {
     };
   }
 
-  async getStats() {
+  async getStats(viewerIsDemo = false) {
+    const scope = await this.demoFilter(viewerIsDemo);
     const [pending, approved, rejected] = await Promise.all([
-      this.applicationModel.countDocuments({ status: 'pending' }),
-      this.applicationModel.countDocuments({ status: 'approved' }),
-      this.applicationModel.countDocuments({ status: 'rejected' }),
+      this.applicationModel.countDocuments({ ...scope, status: 'pending' }),
+      this.applicationModel.countDocuments({ ...scope, status: 'approved' }),
+      this.applicationModel.countDocuments({ ...scope, status: 'rejected' }),
     ]);
     return { success: true, data: { pending, approved, rejected, total: pending + approved + rejected } };
   }
