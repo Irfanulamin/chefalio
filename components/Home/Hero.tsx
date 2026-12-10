@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import Aurora from "@/components/Aurora";
 import { SPRING } from "./motion";
+import { MaskedWords } from "./reveal";
 
 /**
  * Apple-style hero: one claim (left-aligned below lg, centred above), one line under it, two pill actions,
@@ -14,14 +15,21 @@ import { SPRING } from "./motion";
  * slow (Apple: no fast-moving full-screen grounds).
  */
 
-// Every block rises into place on a critically damped spring, staggered top
-// to bottom. Opacity and transform only: no filter blur, it is costly here.
-const enter = (reduce: boolean | null, i: number) => ({
-  initial: reduce ? { opacity: 0 } : { opacity: 0, y: 14 },
+/* The entrance, once per load. The aurora fades up first, then the
+   headline rises word by word out of a mask, then the line under it and
+   the actions follow. The header and the reel join in on the same clock
+   (Header's `intro`, PlatingNow's CSS). Opacity and transform only: no
+   filter blur, it is costly here. */
+const HEADLINE = "Your feed, but make it dinner.";
+const WORD_START = 0.25;
+const WORD_STAGGER = 0.07;
+const AFTER_HEADLINE =
+  WORD_START + HEADLINE.split(" ").length * WORD_STAGGER + 0.2;
+
+const enter = (reduce: boolean | null, delay: number) => ({
+  initial: reduce ? { opacity: 0 } : { opacity: 0, y: 16 },
   animate: reduce ? { opacity: 1 } : { opacity: 1, y: 0 },
-  transition: reduce
-    ? { duration: 0.2 }
-    : { ...SPRING.soft, delay: 0.08 + i * 0.08 },
+  transition: reduce ? { duration: 0.2 } : { ...SPRING.soft, delay },
 });
 
 export const Hero = () => {
@@ -30,7 +38,10 @@ export const Hero = () => {
   return (
     <section
       id="hero"
-      className="relative isolate flex flex-col justify-center overflow-x-clip pb-20 pt-40 md:pb-32 md:pt-52"
+      // At least one full screen, content centred in it, so the next
+      // section never peeks in under the entrance. Top padding clears the
+      // fixed header.
+      className="relative isolate flex min-h-svh flex-col justify-center overflow-x-clip pb-16 pt-28 md:pb-20 md:pt-32"
       style={{ backgroundColor: "var(--brand-white)" }}
     >
       {/* Aurora behind the whole hero, fading into white at the bottom. */}
@@ -58,7 +69,7 @@ export const Hero = () => {
           className="absolute inset-x-0 bottom-0 h-1/3"
           style={{
             background:
-              "linear-gradient(to bottom, transparent, var(--brand-white))",
+              "linear-gradient(to bottom in oklch, transparent, var(--brand-white))",
           }}
         />
       </div>
@@ -68,8 +79,12 @@ export const Hero = () => {
             screen loses its reading line and flattens the hierarchy. From lg
             up it centres, Apple-style. */}
         <div className="flex max-w-4xl flex-col items-start text-left lg:mx-auto lg:items-center lg:text-center">
-          <motion.h1
-            {...enter(reduce, 0)}
+          <MaskedWords
+            as="h1"
+            text={HEADLINE}
+            trigger="mount"
+            delay={WORD_START}
+            stagger={WORD_STAGGER}
             className="font-semibold [text-wrap:pretty] lg:[text-wrap:balance]"
             style={{
               color: "var(--cs-text-primary)",
@@ -77,12 +92,10 @@ export const Hero = () => {
               lineHeight: 1.0,
               letterSpacing: "-0.045em",
             }}
-          >
-            Your feed, but make it dinner.
-          </motion.h1>
+          />
 
           <motion.p
-            {...enter(reduce, 1)}
+            {...enter(reduce, AFTER_HEADLINE)}
             className="mt-6 max-w-[46ch] text-lg leading-relaxed md:text-xl"
             style={{
               color: "var(--cs-text-secondary)",
@@ -95,7 +108,7 @@ export const Hero = () => {
           </motion.p>
 
           <motion.div
-            {...enter(reduce, 2)}
+            {...enter(reduce, AFTER_HEADLINE + 0.12)}
             className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center lg:justify-center"
           >
             <Link

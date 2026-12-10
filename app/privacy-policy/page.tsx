@@ -3,11 +3,11 @@ import { LegalPage, type LegalSection } from "@/components/common/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Chefalio, a portfolio demo, stores and why.",
+  description: "What Crumb, a portfolio demo, stores and why.",
 };
 
 const SUMMARY = [
-  "Chefalio is a portfolio demo, not a real business.",
+  "Crumb is a portfolio demo, not a real business.",
   "It only stores what an account needs to work.",
   "Payments are Stripe test mode. No real card is ever charged.",
   "No ads, no tracking, no analytics.",
@@ -27,7 +27,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: "payments",
     heading: "Payments",
-    body: "Checkout runs on Stripe in test mode. Card details go straight to Stripe and never touch Chefalio's servers. No real money moves.",
+    body: "Checkout runs on Stripe in test mode. Card details go straight to Stripe and never touch Crumb's servers. No real money moves.",
   },
   {
     id: "services",
@@ -61,7 +61,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="What Chefalio stores, why, and who else touches it. In plain words."
+      intro="What Crumb stores, why, and who else touches it. In plain words."
       summary={SUMMARY}
       sections={SECTIONS}
     />

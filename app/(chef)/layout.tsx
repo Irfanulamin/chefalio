@@ -6,7 +6,6 @@ import {
   ForkKnifeIcon,
   BookOpenIcon,
   GearSixIcon,
-  ChefHatIcon,
   ChartLineUpIcon,
   ArrowLeftIcon,
 } from "@phosphor-icons/react/dist/ssr";
@@ -28,10 +27,9 @@ export default function ChefLayout({ children }: { children: React.ReactNode }) 
     <ConsoleShell
       navItems={navItems}
       exitItem={exitItem}
-      logoPrefix="Chef"
+      logoPrefix="Crumb"
       logoQualifier="Studio"
       logoHref="/chef/dashboard"
-      logoIcon={ChefHatIcon}
       allowedRoles={["chef"]}
       // The studio otherwise shares admin's exact chrome — same Panel, same
       // Reveal, same PageHeader. This is the one thing that says "you're in

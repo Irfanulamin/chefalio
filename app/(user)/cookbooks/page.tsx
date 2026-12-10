@@ -75,7 +75,7 @@ export default function CookbooksPage() {
 
   return (
     <>
-      <title>Chefalio — Cookbooks</title>
+      <title>Cookbooks · Crumb</title>
       <div className="app-root">
         <div className="page-content">
           <PageHeader

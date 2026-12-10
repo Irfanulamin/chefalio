@@ -151,7 +151,7 @@ export default function AdminCookbooksPage() {
 
   return (
     <>
-      <title>Cookbooks – Chefalio Admin</title>
+      <title>Cookbooks · Crumb Admin</title>
 
       <div className="space-y-4 max-w-7xl mx-auto">
         <PageHeader

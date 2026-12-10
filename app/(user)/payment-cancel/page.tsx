@@ -4,7 +4,7 @@ import { OutcomePage } from "@/components/User/shared/OutcomePage";
 export default function PaymentCancelPage() {
   return (
     <>
-      <title>Checkout cancelled — Chefalio</title>
+      <title>Checkout cancelled · Crumb</title>
       <OutcomePage
         tone="warning"
         icon={<XCircleIcon size={38} weight="fill" />}

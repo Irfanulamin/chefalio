@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 import type { ReactNode } from "react";
 import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -21,7 +22,7 @@ const TONES = {
   },
   missing: {
     Icon: MagnifyingGlassIcon,
-    glow: "color-mix(in srgb, var(--brand-sage) 55%, transparent)",
+    glow: "color-mix(in oklch, var(--brand-sage) 55%, transparent)",
     fg: "var(--brand-forest)",
   },
 } as const;
@@ -44,15 +45,11 @@ export function StatusPage({
   return (
     <div
       className="flex min-h-svh flex-col"
-      style={{ background: `radial-gradient(60% 45% at 50% 0%, ${t.glow}, transparent 70%), var(--brand-white)` }}
+      style={{ background: `radial-gradient(60% 45% at 50% 0% in oklch, ${t.glow}, transparent 70%), var(--brand-white)` }}
     >
       <header className="flex shrink-0 items-center px-5 py-5 md:px-8">
-        <Link
-          href="/"
-          className="select-none text-xl font-semibold"
-          style={{ color: "var(--cs-text-primary)", letterSpacing: "-0.03em" }}
-        >
-          Chefalio
+        <Link href="/" className="focus-ring rounded-md">
+          <Logo height={24} />
         </Link>
       </header>
 

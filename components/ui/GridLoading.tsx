@@ -75,7 +75,7 @@ export function GridLoader({
           width: 42%;
           border-radius: inherit;
           background: linear-gradient(
-            90deg,
+            90deg in oklch,
             transparent,
             var(--cs-accent),
             transparent

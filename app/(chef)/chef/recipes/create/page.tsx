@@ -27,7 +27,7 @@ export default function CreateRecipePage() {
 
   return (
     <>
-      <title>New recipe – Chefalio</title>
+      <title>New recipe · Crumb</title>
 
       <CreatePageShell
         title="New recipe"

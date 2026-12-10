@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <title>Users – Chefalio Admin</title>
+      <title>Users · Crumb Admin</title>
 
       <div className="space-y-4 max-w-7xl mx-auto">
         <PageHeader

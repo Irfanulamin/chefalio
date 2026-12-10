@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
+import { Logo } from "./Logo";
 
 /**
  * The interactive piece on the right of each auth screen. Each one reacts
@@ -13,7 +14,7 @@ import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
 
 const SPRING = { type: "spring" as const, bounce: 0.25, duration: 0.5 };
 const CARD = "rounded-3xl p-5";
-const CARD_FACE = "linear-gradient(145deg, var(--brand-white) 0%, var(--brand-mist) 60%, var(--brand-sage) 140%)";
+const CARD_FACE = "linear-gradient(145deg in oklch, var(--brand-white) 0%, var(--brand-mist) 60%, var(--brand-sage) 140%)";
 const CARD_SHADOW = "0 30px 60px -28px rgb(0 0 0 / 0.55)";
 const CARD_STYLE = {
   background: "var(--brand-white)",
@@ -35,7 +36,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 /** The forest stage surface, shared by the layout panel and the flip faces. */
 export const STAGE_BG =
-  "radial-gradient(70% 55% at 100% 0%, color-mix(in srgb, var(--brand-lime) 38%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--brand-ink) 35%, transparent), transparent 70%), var(--brand-forest)";
+  "radial-gradient(70% 55% at 100% 0% in oklch, color-mix(in oklch, var(--brand-lime) 38%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100% in oklch, color-mix(in oklch, var(--brand-ink) 35%, transparent), transparent 70%), var(--brand-forest)";
 
 /** Two faces, one turns over. Hover (on devices that hover) or keyboard
     focus inside flips it; on touch, tapping the front flips it and the
@@ -117,7 +118,7 @@ export function DemoRoles({
         Skip the form.
       </p>
       <p className="mt-3 text-[16px] leading-relaxed" style={{ color: "var(--brand-sage)" }}>
-        Try Chefalio with a demo account. One tap, no password.
+        Try Crumb with a demo account. One tap, no password.
       </p>
 
       <div className="mt-10 space-y-3">
@@ -149,7 +150,7 @@ export function DemoRoles({
         })}
       </div>
 
-      <p className="mt-8 text-[14px]" style={{ color: "color-mix(in srgb, var(--brand-sage) 75%, transparent)" }}>
+      <p className="mt-8 text-[14px]" style={{ color: "color-mix(in oklch, var(--brand-sage) 75%, transparent)" }}>
         Demo accounts are read-only, so click around freely.
       </p>
 
@@ -233,9 +234,7 @@ export function ProfilePreview({
           >
         {/* top row */}
         <div className="flex items-start justify-between">
-          <span className="text-[13px] font-semibold" style={{ color: "var(--brand-forest)", letterSpacing: "-0.01em" }}>
-            Chefalio
-          </span>
+          <Logo height={16} />
           <span className="text-[11px] font-medium uppercase" style={{ color: "var(--cs-text-tertiary)", letterSpacing: "0.12em" }}>
             Member
           </span>
@@ -247,7 +246,7 @@ export function ProfilePreview({
             className="flex size-12 shrink-0 items-center justify-center rounded-2xl text-lg font-semibold transition-colors duration-300"
             style={{
               // Ink, not forest: forest is the panel behind the card. Matches the stripe on the back.
-              background: initial ? "var(--brand-ink)" : "color-mix(in srgb, var(--brand-ink) 8%, transparent)",
+              background: initial ? "var(--brand-ink)" : "color-mix(in oklch, var(--brand-ink) 8%, transparent)",
               color: "var(--brand-white)",
             }}
           >
@@ -287,7 +286,7 @@ export function ProfilePreview({
               </p>
             </div>
           </div>
-          <div className="mt-4 h-1 overflow-hidden rounded-full" style={{ background: "color-mix(in srgb, var(--brand-forest) 10%, transparent)" }}>
+          <div className="mt-4 h-1 overflow-hidden rounded-full" style={{ background: "color-mix(in oklch, var(--brand-forest) 10%, transparent)" }}>
             <span
               className="block h-full origin-left rounded-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
               style={{ background: "var(--brand-forest)", transform: `scaleX(${done / 4})` }}
@@ -325,7 +324,7 @@ export function ProfilePreview({
         )}
       />
 
-      <p className="mt-5 text-[14px] tabular-nums" style={{ color: "color-mix(in srgb, var(--brand-sage) 75%, transparent)" }}>
+      <p className="mt-5 text-[14px] tabular-nums" style={{ color: "color-mix(in oklch, var(--brand-sage) 75%, transparent)" }}>
         {done === 4 ? "All set. Hit Create account." : `${done} of 4 done`}
       </p>
     </div>
@@ -362,7 +361,7 @@ export function MailPreview({
               <div className="space-y-1.5 text-[13px]" style={{ color: "var(--cs-text-secondary)" }}>
                 <p className="flex gap-2">
                   <span className="w-10 shrink-0" style={{ color: "var(--cs-text-tertiary)" }}>From</span>
-                  Chefalio
+                  Crumb
                 </p>
                 <p className="flex gap-2">
                   <span className="w-10 shrink-0" style={{ color: "var(--cs-text-tertiary)" }}>To</span>

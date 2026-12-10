@@ -133,7 +133,7 @@ export const RecipeCard = memo(
                 className="absolute inset-0 flex items-center justify-center"
                 style={{
                   background:
-                    "linear-gradient(135deg, var(--cs-accent-muted), var(--cs-surface-3))",
+                    "linear-gradient(135deg in oklch, var(--cs-accent-muted), var(--cs-surface-3))",
                 }}
               >
                 <span

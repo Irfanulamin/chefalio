@@ -166,7 +166,7 @@ export default function PurchaseCookbookPage({
 
   return (
     <>
-      <title>{`Checkout — ${cookbook.title}`}</title>
+      <title>{`Checkout: ${cookbook.title} · Crumb`}</title>
       <div className="app-root">
         {/* Summary first in the DOM on mobile (`flex-col-reverse` puts the
             form on top visually) so the thing being bought is the first

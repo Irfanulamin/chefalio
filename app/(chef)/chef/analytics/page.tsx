@@ -669,7 +669,7 @@ export default function ChefAnalyticsPage() {
 
   return (
     <>
-      <title>Analytics – Chefalio</title>
+      <title>Analytics · Crumb</title>
 
       <div className="space-y-6 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">

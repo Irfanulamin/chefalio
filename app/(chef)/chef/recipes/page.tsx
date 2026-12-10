@@ -149,7 +149,7 @@ export default function ChefRecipesPage() {
 
   return (
     <>
-      <title>My Recipes – Chefalio</title>
+      <title>My Recipes · Crumb</title>
 
       <div className="space-y-5 max-w-7xl mx-auto">
         <PageHeader

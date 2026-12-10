@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 
 /**
  * Footer, Apple-style: wordmark and one row of links, then a quiet legal
@@ -26,12 +27,8 @@ export const Footer = () => {
     <footer className="w-full" style={{ borderTop: "1px solid var(--cs-border-subtle)" }}>
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
-          <Link
-            href="/"
-            className="w-fit select-none text-xl font-semibold"
-            style={{ color: "var(--cs-text-primary)", letterSpacing: "-0.03em" }}
-          >
-            Chefalio
+          <Link href="/" className="focus-ring w-fit rounded-md">
+            <Logo height={24} />
           </Link>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]" style={{ color: "var(--cs-text-secondary)" }}>
@@ -50,7 +47,7 @@ export const Footer = () => {
           className="flex flex-col gap-2 py-6 text-[13px] md:flex-row md:items-center md:justify-between"
           style={{ borderTop: "1px solid var(--cs-border-subtle)", color: "var(--cs-text-tertiary)" }}
         >
-          <p>© {new Date().getFullYear()} Chefalio. A portfolio demo.</p>
+          <p>© {new Date().getFullYear()} Crumb. A portfolio demo.</p>
           <ul className="flex gap-5">
             {LEGAL.map((l) => (
               <li key={l.href}>

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import { cld, DISHES } from "./imagery";
 import { CONTAINER, H2 } from "./section";
+import { MaskedWords, Reveal } from "./reveal";
 
 /**
  * Food reel after the hero, Apple-store style:
  * - one row of big photographs, full bleed, every frame the same tall card,
  *   riding a gentle wave; no gradient, no caption printed on the photo
  *   (taste skill), no edge fades;
- * - hover lifts a small pill with the dish and its chef;
+ * - hover zooms the photo and lifts a small pill with the dish and its chef;
  * - it drifts slowly as a plain marquee, no controls (user's call);
  *   reduced motion holds it still.
  *
@@ -23,7 +24,7 @@ const FRAME = "h-[380px] w-[285px] md:h-[440px] md:w-[330px]";
    static; only the track moves, so this costs nothing per frame. */
 const waveY = (i: number) => Math.round(Math.sin((i / DISHES.length) * Math.PI * 4) * 100) / 100;
 
-export function FoodReel() {
+export function PlatingNow() {
   const loop = [...DISHES, ...DISHES];
 
   return (
@@ -33,17 +34,13 @@ export function FoodReel() {
     >
       <div className={CONTAINER}>
         <div>
-          <h2
-            id="reel-title"
-            className="font-semibold"
-            style={H2}
-          >
-            What chefs are plating rn.
-          </h2>
-          <p className="mt-3 max-w-[44ch] text-base md:text-lg" style={{ color: "var(--cs-text-secondary)" }}>
-            Every dish here has a full recipe behind it. Free to read, no essay
-            before the ingredients.
-          </p>
+          <MaskedWords id="reel-title" text="What chefs are plating rn." className="font-semibold" style={H2} />
+          <Reveal delay={0.3}>
+            <p className="mt-3 max-w-[44ch] text-base md:text-lg" style={{ color: "var(--cs-text-secondary)" }}>
+              Every dish here has a full recipe behind it. Free to read, no essay
+              before the ingredients.
+            </p>
+          </Reveal>
         </div>
 
       </div>
@@ -51,7 +48,7 @@ export function FoodReel() {
       {/* HEAD_GAP minus the wave room the track carries (py-8/md:py-10 less the
           ±24/±34px swing), so the highest card sits HEAD_GAP below the text.
           Bottom padding is trimmed by the same amount. */}
-      <div className="mt-12 md:mt-18">
+      <Reveal delay={0.4} className="mt-12 md:mt-18">
         <ul className="reel-track flex w-max items-center py-8 md:py-10">
           {loop.map((d, i) => {
             const clone = i >= DISHES.length;
@@ -86,7 +83,7 @@ export function FoodReel() {
             );
           })}
         </ul>
-      </div>
+      </Reveal>
 
       <style>{`
         /* The track is the only promoted layer: it moves as one GPU texture,
@@ -94,7 +91,7 @@ export function FoodReel() {
            Spacing is margin, not gap, so the two halves are exactly equal
            and -50% lands on the seam with no jump. */
         @keyframes reel { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(-50%, 0, 0) } }
-        .reel-track { animation: reel 80s linear infinite; will-change: transform; backface-visibility: hidden; }
+        .reel-track { animation: reel 53s linear infinite; will-change: transform; backface-visibility: hidden; }
         /* Clip the rounded corners on the compositor so they don't flicker while moving. */
         .reel-card { isolation: isolate; transform: translate3d(0, calc(var(--wy) * 24px), 0); }
         @media (min-width: 768px) { .reel-card { transform: translate3d(0, calc(var(--wy) * 34px), 0); } }
@@ -128,4 +125,4 @@ export function FoodReel() {
   );
 }
 
-export default FoodReel;
+export default PlatingNow;

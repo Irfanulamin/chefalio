@@ -56,12 +56,12 @@ export default function ChefsPage() {
 
   return (
     <>
-      <title>Chefalio — Chefs</title>
+      <title>Chefs · Crumb</title>
       <div className="app-root">
         <div className="page-content">
           <PageHeader
             title="Chefs"
-            lede="The people behind the recipes and cookbooks on Chefalio."
+            lede="The people behind the recipes and cookbooks on Crumb."
             meta={
               !isLoading && chefs.length > 0
                 ? `Showing ${chefs.length} of ${total} chef${total !== 1 ? "s" : ""}`

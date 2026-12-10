@@ -4,49 +4,51 @@ import { useState, useEffect } from "react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import {
   ArrowRightIcon,
-  BookOpenIcon,
-  CaretRightIcon,
-  ChefHatIcon,
-  ForkKnifeIcon,
-  PathIcon,
-  QuestionIcon,
   SignOutIcon,
-  UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { EASE_ARRAY } from "@/lib/motion";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/axios";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { NotificationBell } from "./NotificationBell";
 
 const NAV_LINKS = [
-  { label: "Recipes", href: "/recipes", icon: ForkKnifeIcon },
-  { label: "Cookbooks", href: "/cookbooks", icon: BookOpenIcon },
-  { label: "Chefs", href: "/chefs", icon: ChefHatIcon },
+  { label: "Recipes", href: "/recipes" },
+  { label: "Cookbooks", href: "/cookbooks" },
+  { label: "Chefs", href: "/chefs" },
 ] as const;
 
 // Guests land on the marketing page, so they get section anchors instead of
 // app routes they cannot reach yet. Names are specific on purpose — a nav
 // item should say what's behind it, not sit under a vague umbrella.
 const GUEST_LINKS = [
-  { label: "Who it's for", href: "/#personas", icon: UsersThreeIcon },
-  { label: "How it works", href: "/#how-it-works", icon: PathIcon },
-  { label: "FAQ", href: "/#faq", icon: QuestionIcon },
+  { label: "Who it's for", href: "/#personas" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
 ] as const;
 
 /** Past this, the bar condenses into a floating pill. */
 const CONDENSE_AT = 24;
 
-export const Header = () => {
+/**
+ * `intro` plays the landing page's entrance: the bar drops in just after
+ * the headline starts. Off everywhere else (auth, legal pages).
+ */
+export const Header = ({ intro = false }: { intro?: boolean }) => {
+  const reduce = useReducedMotion();
   const router = useRouter();
+  const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [condensed, setCondensed] = useState(false);
   const { user, isLoading, logout } = useAuth();
@@ -70,7 +72,14 @@ export const Header = () => {
     // passing underneath it — and a sticky bar also consumes a strip of flow
     // above the hero, which is what stopped `h-svh` from being one screen.
     // Fixed also means condensing can't shift the page below it.
-    <header className="fixed inset-x-0 top-0 z-50">
+    <motion.header
+      className="fixed inset-x-0 top-0 z-50"
+      initial={intro ? (reduce ? { opacity: 0 } : { opacity: 0, y: -16 }) : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        reduce ? { duration: 0.2 } : { duration: 0.8, ease: EASE_ARRAY, delay: 0.45 }
+      }
+    >
       <div
         className="px-3 transition-[padding] duration-300 ease-out md:px-5"
         style={{ paddingTop: condensed ? 10 : 0, paddingBottom: 0 }}
@@ -91,12 +100,8 @@ export const Header = () => {
               : { backgroundColor: "transparent", boxShadow: "none" }
           }
         >
-          <Link
-            href="/"
-            className="shrink-0 select-none text-xl font-extrabold tracking-tight md:text-2xl"
-            style={{ color: "var(--cs-accent-text)", letterSpacing: "-0.03em" }}
-          >
-            Chefalio
+          <Link href="/" className="focus-ring shrink-0 rounded-md">
+            <Logo height={26} />
           </Link>
 
           {!isLoading && (
@@ -142,7 +147,10 @@ export const Header = () => {
             )}
           </div>
 
-          {/* Mobile */}
+          {/* Mobile. The menu opens from the right, the side its trigger
+              sits on, and is built from the same parts as the rest of the
+              landing page: the wordmark, plain type, hairlines and the
+              hero's pill buttons. No icon tiles or decorative wash. */}
           <div className="flex items-center gap-1.5 lg:hidden">
             {!isLoading && user && (
               <>
@@ -152,98 +160,86 @@ export const Header = () => {
             )}
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
-                <motion.button
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ type: "spring", bounce: 0, duration: 0.26 }}
-                  className="cursor-pointer rounded-full p-2"
+                <button
+                  type="button"
+                  className="focus-ring grid h-10 w-10 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.94]"
                   style={{ color: "var(--cs-text-primary)" }}
                   aria-label="Open menu"
                 >
-                  {sheetOpen ? <XIcon size={20} /> : <ListIcon size={20} />}
-                </motion.button>
+                  <ListIcon size={22} />
+                </button>
               </SheetTrigger>
 
               <SheetContent
-                side="left"
-                className="gap-0 border-0 p-0"
-                style={{ backgroundColor: "var(--cs-surface-1)" }}
+                side="right"
+                showCloseButton={false}
+                aria-describedby={undefined}
+                // Glass, the same material the bar turns into on scroll:
+                // the page stays visible, blurred, behind the menu.
+                className="material-thick w-full gap-0 overflow-hidden rounded-none border-y-0 border-r-0 p-0 shadow-none sm:max-w-sm"
               >
-                {/* A warm wash at the top so the panel reads as part of the
-                    landing page rather than a system drawer dropped on top. */}
+                {/* One soft pool of the aurora's greens, centred in the
+                    panel, under the glass. No animation. */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-56"
+                  className="pointer-events-none absolute inset-0 -z-10"
                   style={{
                     background:
-                      "radial-gradient(ellipse 90% 100% at 20% 0%, var(--cs-accent-muted), transparent 70%)",
+                      "radial-gradient(circle at 50% 50% in oklch, color-mix(in oklch, var(--brand-lime) 22%, transparent) 0%, color-mix(in oklch, var(--brand-sage) 28%, transparent) 35%, transparent 70%)",
                   }}
                 />
 
-                <SheetHeader className="relative px-6 pb-4 pt-6">
-                  <SheetTitle
-                    className="text-2xl font-extrabold"
-                    style={{
-                      color: "var(--cs-accent-text)",
-                      letterSpacing: "-0.03em",
-                    }}
-                  >
-                    Chefalio
+                {/* Same height and padding as the bar it covers, so the
+                    wordmark and the close button land where the wordmark
+                    and the menu button just were. */}
+                <SheetHeader className="flex-row items-center justify-between gap-4 px-5 py-3.5">
+                  <SheetTitle asChild>
+                    <Link
+                      href="/"
+                      onClick={closeSheet}
+                      className="focus-ring shrink-0 rounded-md"
+                    >
+                      <Logo height={26} />
+                    </Link>
                   </SheetTitle>
-                  <p
-                    className="type-caption"
-                    style={{ color: "var(--cs-text-tertiary)" }}
-                  >
-                    Recipes and cookbooks from the pros
-                  </p>
+                  <SheetClose asChild>
+                    <button
+                      type="button"
+                      className="focus-ring grid h-10 w-10 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.94]"
+                      style={{ color: "var(--cs-text-primary)" }}
+                      aria-label="Close menu"
+                    >
+                      <XIcon size={22} />
+                    </button>
+                  </SheetClose>
                 </SheetHeader>
 
                 {!isLoading && (
-                  <nav className="relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-2">
+                  <nav
+                    aria-label="Main"
+                    className="flex flex-1 flex-col overflow-y-auto px-5 pt-6"
+                  >
                     {(user ? NAV_LINKS : GUEST_LINKS).map((link) => {
-                      const Icon = link.icon;
+                      const active =
+                        !link.href.includes("#") &&
+                        (pathname === link.href ||
+                          pathname.startsWith(`${link.href}/`));
                       return (
-                        <motion.div
+                        <Link
                           key={link.label}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{
-                            type: "spring",
-                            bounce: 0,
-                            duration: 0.26,
+                          href={link.href}
+                          onClick={closeSheet}
+                          aria-current={active ? "page" : undefined}
+                          className="focus-ring py-3 text-[22px] font-semibold transition-opacity duration-150 active:opacity-60"
+                          style={{
+                            color: active
+                              ? "var(--cs-accent-text)"
+                              : "var(--cs-text-primary)",
+                            letterSpacing: "-0.02em",
                           }}
                         >
-                          <Link
-                            href={link.href}
-                            onClick={closeSheet}
-                            className="flex items-center gap-3 rounded-2xl px-3 py-3"
-                            style={{
-                              backgroundColor: "var(--cs-surface-2)",
-                              border: "1px solid var(--cs-border-subtle)",
-                            }}
-                          >
-                            <span
-                              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-                              style={{
-                                backgroundColor: "var(--cs-accent-muted)",
-                              }}
-                            >
-                              <Icon
-                                size={17}
-                                weight="fill"
-                                style={{ color: "var(--cs-accent-text)" }}
-                              />
-                            </span>
-                            <span
-                              className="type-subheading flex-1"
-                              style={{ color: "var(--cs-text-primary)" }}
-                            >
-                              {link.label}
-                            </span>
-                            <CaretRightIcon
-                              size={14}
-                              style={{ color: "var(--cs-text-tertiary)" }}
-                            />
-                          </Link>
-                        </motion.div>
+                          {link.label}
+                        </Link>
                       );
                     })}
                   </nav>
@@ -251,48 +247,50 @@ export const Header = () => {
 
                 {!isLoading && (
                   <div
-                    className="relative flex flex-col gap-2.5 p-4"
-                    style={{ borderTop: "1px solid var(--cs-border-subtle)" }}
+                    className="flex flex-col gap-3 px-5 pt-4"
+                    style={{
+                      paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))",
+                    }}
                   >
                     {user ? (
-                      <motion.button
+                      <button
                         type="button"
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ type: "spring", bounce: 0, duration: 0.26 }}
                         onClick={() => {
                           logout();
                           router.push("/");
                           closeSheet();
                         }}
-                        className="type-subheading inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full"
+                        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white/80 px-7 text-[15px] font-semibold transition-[transform,background-color] duration-100 ease-out hover:bg-white active:scale-[0.97]"
                         style={{
-                          color: "var(--cs-text-primary)",
-                          border: "1px solid var(--cs-border-default)",
+                          color: "var(--brand-ink)",
+                          border:
+                            "1px solid color-mix(in oklab, var(--brand-forest) 16%, transparent)",
                         }}
                       >
                         <SignOutIcon size={16} weight="bold" />
                         Log out
-                      </motion.button>
+                      </button>
                     ) : (
-                      // Same one-CTA reasoning as the desktop bar — sign-in,
-                      // which links to sign-up for anyone who needs it.
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ type: "spring", bounce: 0, duration: 0.26 }}
-                        onClick={() => {
-                          router.push("/sign-in");
-                          closeSheet();
-                        }}
-                        className="type-subheading inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full"
+                      // Same one-CTA reasoning as the desktop bar: sign-in,
+                      // which links to sign-up for anyone who needs it. Styled
+                      // as the hero's primary pill.
+                      <Link
+                        href="/sign-in"
+                        onClick={closeSheet}
+                        className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-transform duration-100 ease-out active:scale-[0.97]"
                         style={{
-                          backgroundColor: "var(--primary)",
-                          color: "var(--primary-foreground)",
+                          backgroundColor: "var(--brand-ink)",
+                          color: "var(--brand-white)",
                         }}
                       >
-                        Start cooking free
-                        <ArrowRightIcon size={15} weight="bold" />
-                      </motion.button>
+                        Get started
+                        <ArrowRightIcon
+                          size={16}
+                          weight="bold"
+                          className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                          style={{ color: "var(--brand-lime)" }}
+                        />
+                      </Link>
                     )}
                   </div>
                 )}
@@ -301,6 +299,6 @@ export const Header = () => {
           </div>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 };
