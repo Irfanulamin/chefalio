@@ -5,6 +5,7 @@ import {
   AuthDivider,
   AuthLink,
   AuthNotice,
+  AuthSecondary,
   AuthSubmit,
 } from "@/components/common/AuthBits";
 import { AuthField } from "@/components/common/AuthField";
@@ -119,11 +120,16 @@ function LoginForm() {
   };
 
   // Desktop: the demo panel is already beside the form, so flash it rather
-  // than jump. Mobile: let the anchor scroll down to it.
+  // than jump. Phones and tablets hide that panel and show plain buttons
+  // under Google sign-in instead, so scroll to those.
   const pulseDemo = (e: React.MouseEvent) => {
-    const el = document.getElementById("demo");
-    if (!el || !window.matchMedia("(min-width: 1024px)").matches) return;
     e.preventDefault();
+    if (!window.matchMedia("(min-width: 1024px)").matches) {
+      document.getElementById("demo-buttons")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const el = document.getElementById("demo");
+    if (!el) return;
     const panel = el.closest("[data-stage]") as HTMLElement | null;
     panel?.animate(
       [
@@ -167,7 +173,6 @@ function LoginForm() {
         </>
       }
       stage={<DemoRoles onPick={handleDemoLogin} pending={demoRole} />}
-      stageOnMobile
       stageShape="tall"
       footer={
         <>
@@ -249,6 +254,22 @@ function LoginForm() {
         <div>
           <AuthDivider label="or" />
           <OAuthButtons />
+        </div>
+
+        {/* Below lg the demo panel is hidden, so the demo logins live here. */}
+        <div id="demo-buttons" className="space-y-3 lg:hidden">
+          <AuthDivider label="or try a demo" />
+          {DEMO_ACCOUNTS.map((account) => (
+            <AuthSecondary
+              key={account.role}
+              onClick={() => handleDemoLogin(account.role)}
+              disabled={demoRole !== null}
+            >
+              {demoRole === account.role
+                ? "Signing in…"
+                : `Sign in as ${account.role === "Admin" ? "an" : "a"} ${account.role.toLowerCase()}`}
+            </AuthSecondary>
+          ))}
         </div>
       </div>
     </AuthLayout>
