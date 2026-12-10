@@ -2,9 +2,9 @@
 
 Your feed, but make it dinner. Follow chefs the way you follow creators: their recipes are free, their cookbooks ship to your door, and 80% of every sale goes to them.
 
-**Live:** https://crumb.irfanulamin.dev · **API:** [crumb-backend](https://github.com/Irfanulamin/crumb-backend)
+**Live:** https://crumb.irfanulamin.dev · **API:** https://api.crumb.irfanulamin.dev
 
-This repo is the Next.js frontend. The NestJS API lives in its own repo, [crumb-backend](https://github.com/Irfanulamin/crumb-backend).
+This repo holds the whole project: the Next.js frontend at the root and the NestJS API in [`backend/`](backend).
 
 > Want to look around without signing up? The sign-in page has one-tap demo accounts for a user, a chef and an admin (read-only).
 
@@ -32,11 +32,11 @@ This repo is the Next.js frontend. The NestJS API lives in its own repo, [crumb-
 
 ## Getting started
 
-Requires Node.js 22+ and pnpm. Run [crumb-backend](https://github.com/Irfanulamin/crumb-backend) locally on port 5000 first; most pages need it.
+Requires Node.js 22+ and pnpm. Start the API in [`backend/`](backend) on port 5000 first (see its README); most pages need it.
 
 ```bash
-git clone https://github.com/Irfanulamin/crumb-frontend.git
-cd crumb-frontend
+git clone https://github.com/Irfanulamin/crumb.git
+cd crumb
 pnpm install
 cp .env.example .env   # then fill in the values
 pnpm dev
@@ -63,6 +63,7 @@ Open http://localhost:3000.
 ## Project structure
 
 ```
+backend/              # NestJS API (own package and README)
 app/
 ├── (guest)/          # sign-in, sign-up, verify email, password reset
 ├── (user)/           # recipes, cookbooks, chefs, checkout, activity, settings
@@ -72,4 +73,12 @@ components/           # UI building blocks, grouped by area
 hooks/                # data hooks (TanStack Query + Axios), notifications
 lib/  types/          # helpers and shared types
 public/brand/         # Crumb logo files
+```
+
+## Keeping `backend/` in sync
+
+The API is developed in a private repo and deployed from there; `backend/` mirrors it. Pull its latest changes as a squashed snapshot, so private history (which once held a real credential) never reaches this public repo:
+
+```bash
+git subtree pull --prefix=backend https://github.com/Irfanulamin/crumb-backend.git main --squash
 ```
