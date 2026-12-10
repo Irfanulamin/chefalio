@@ -43,7 +43,7 @@ export default function AdminOrdersPage() {
 
   return (
     <>
-      <title>Orders – Chefalio Admin</title>
+      <title>Orders · Crumb Admin</title>
 
       <div className="space-y-4 max-w-7xl mx-auto">
         <PageHeader

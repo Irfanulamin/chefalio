@@ -32,7 +32,7 @@ const TONES: Record<
   success: {
     icon: CheckCircleIcon,
     bg: "var(--brand-mist)",
-    border: "color-mix(in srgb, var(--brand-lime) 45%, transparent)",
+    border: "color-mix(in oklch, var(--brand-lime) 45%, transparent)",
     text: "var(--brand-forest)",
   },
   warning: { icon: WarningCircleIcon, bg: "var(--cs-warning-bg)", border: "var(--cs-warning-edge)", text: "var(--cs-warning-fg)" },

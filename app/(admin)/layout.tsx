@@ -9,7 +9,6 @@ import {
   GearSixIcon,
   ShoppingCartSimpleIcon,
   ChefHatIcon,
-  ShieldCheckIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 const navItems = [
@@ -30,10 +29,9 @@ export default function AdminLayout({
   return (
     <ConsoleShell
       navItems={navItems}
-      logoPrefix="Chefalio"
+      logoPrefix="Crumb"
       logoQualifier="Admin"
       logoHref="/admin/dashboard"
-      logoIcon={ShieldCheckIcon}
       allowedRoles={["admin"]}
     >
       {children}

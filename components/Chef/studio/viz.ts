@@ -7,7 +7,7 @@
  * alternated indigo/light-indigo per bar — which encodes even-vs-odd, a fact
  * about the array index rather than about the data.
  *
- * The lead series colour is Chefalio lime, so the studio screenshots as
+ * The lead series colour is Crumb lime, so the studio screenshots as
  * ours. What changed from the old charts is not the hue but the discipline
  * around it: the studio used to paint raw #A7D129 on everything, which
  * measures 1.7:1 on a light card — a pale smear rather than a series. The

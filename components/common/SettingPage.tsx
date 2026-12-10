@@ -691,7 +691,7 @@ export default function SettingsPage() {
 
   return (
     <div className="app-root">
-      <title>Chefalio — Settings</title>
+      <title>Settings · Crumb</title>
       <div className="page-content space-y-6">
         <PageHeader
           title="Settings"

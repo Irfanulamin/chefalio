@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { EyeIcon, ListIcon, SidebarSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { SPRING } from "@/lib/motion";
+import { Logo, LogoMark } from "@/components/common/Logo";
 import { useAuth } from "@/hooks/axios";
 
 /**
@@ -46,13 +47,13 @@ export type ConsoleShellProps = {
   /** An optional item set apart by a rule above it — "Exit Studio", sign
      out, anything that reads as leaving rather than moving around. */
   exitItem?: ConsoleNavItem;
-  /** The untinted half of the wordmark — "Chefalio", "Chef". */
+  /** The product name, for the logo link's label and the header's
+     fallback title. The logo itself is the Crumb lockup. */
   logoPrefix: string;
-  /** The tinted half — "Admin", "Studio". Omit for the plain consumer app,
-     which doesn't name a "mode" the way the two consoles do. */
+  /** Set beside the lockup — "Admin", "Studio". Omit for the plain
+     consumer app, which doesn't name a "mode" the way the consoles do. */
   logoQualifier?: string;
   logoHref: string;
-  logoIcon: ElementType;
   allowedRoles: AllowedRole[];
   /** Distinguishes which console this is when the shell itself is
      identical — the active-nav highlight and the collapsed logo glyph pick
@@ -158,15 +159,12 @@ function ConsoleLogo({
       aria-label={qualifier ? `${prefix} ${qualifier}` : prefix}
       className="focus-ring flex items-center gap-2 min-w-0 -ml-1 px-1 py-1 rounded-lg transition-transform duration-150 active:scale-[0.98]"
     >
-      <span className="ui-subheading truncate text-foreground">
-        {prefix}
-        {qualifier && (
-          <>
-            {" "}
-            <span style={{ color: "var(--cs-text-primary)" }}>{qualifier}</span>
-          </>
-        )}
-      </span>
+      <Logo height={20} />
+      {qualifier && (
+        <span className="ui-subheading truncate" style={{ color: "var(--cs-text-secondary)" }}>
+          {qualifier}
+        </span>
+      )}
     </Link>
   );
 }
@@ -177,7 +175,6 @@ export function ConsoleShell({
   logoPrefix,
   logoQualifier,
   logoHref,
-  logoIcon: LogoIcon,
   allowedRoles,
   accent,
   children,
@@ -226,12 +223,7 @@ export function ConsoleShell({
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
-                <LogoIcon
-                  size={15}
-                  weight="duotone"
-                  className={accent ? undefined : "text-black"}
-                  style={accent ? { color: accent.fg } : undefined}
-                />
+                <LogoMark size={22} decorative />
               </button>
             ) : (
               <>

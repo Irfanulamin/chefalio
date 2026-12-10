@@ -514,7 +514,7 @@ export default function ChefDashboardPage() {
 
   return (
     <>
-      <title>Dashboard – Chefalio</title>
+      <title>Dashboard · Crumb</title>
 
       <div className="space-y-5 max-w-7xl mx-auto">
         <PageHeader

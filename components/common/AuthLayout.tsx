@@ -58,7 +58,7 @@ export default function AuthLayout({
       className="min-h-svh"
       style={{
         background:
-          "radial-gradient(70% 40% at 50% 0%, color-mix(in srgb, var(--brand-sage) 60%, transparent), transparent 70%), var(--brand-white)",
+          "radial-gradient(70% 40% at 50% 0% in oklch, color-mix(in oklch, var(--brand-sage) 60%, transparent), transparent 70%), var(--brand-white)",
       }}
     >
       <Header />

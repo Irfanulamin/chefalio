@@ -103,7 +103,7 @@ function ChartCard({
       <Panel
         className="relative overflow-hidden"
         style={{
-          backgroundImage: `linear-gradient(90deg, ${accent}, color-mix(in oklab, ${accent} 15%, transparent)), radial-gradient(220px 140px at calc(100% + 40px) -40px, color-mix(in oklab, ${accent} ${hero ? 16 : 12}%, transparent), transparent 70%)`,
+          backgroundImage: `linear-gradient(90deg in oklch, ${accent}, color-mix(in oklab, ${accent} 15%, transparent)), radial-gradient(220px 140px at calc(100% + 40px) -40px in oklch, color-mix(in oklab, ${accent} ${hero ? 16 : 12}%, transparent), transparent 70%)`,
           backgroundSize: "100% 3px, auto",
           backgroundRepeat: "no-repeat, no-repeat",
         }}
@@ -280,7 +280,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <title>Dashboard – Chefalio Admin</title>
+      <title>Dashboard · Crumb Admin</title>
 
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Page header */}

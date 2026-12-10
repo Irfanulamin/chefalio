@@ -9,7 +9,6 @@ import {
   BECOME_CHEF_NAV,
   CHEF_STUDIO_NAV,
 } from "@/components/common/navigation";
-import { ForkKnifeIcon } from "@phosphor-icons/react/dist/ssr";
 
 export default function UserLayout({
   children,
@@ -31,9 +30,8 @@ export default function UserLayout({
     <>
       <ConsoleShell
         navItems={navItems}
-        logoPrefix="Chefalio"
+        logoPrefix="Crumb"
         logoHref="/recipes"
-        logoIcon={ForkKnifeIcon}
         allowedRoles={["user", "chef"]}
       >
         {children}

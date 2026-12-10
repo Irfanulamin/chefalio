@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "./Logo";
 
 interface NavLink {
   label: string;
@@ -22,12 +23,8 @@ export const AuthenticatedFooter = ({ links = [] }: AuthenticatedFooterProps) =>
     >
       <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Brand */}
-        <Link
-          href="/"
-          className="text-lg font-extrabold tracking-tight select-none"
-          style={{ color: "var(--cs-accent)" }}
-        >
-          Chefalio
+        <Link href="/" className="focus-ring rounded-md">
+          <Logo height={22} />
         </Link>
 
         {/* Dynamic Links */}
@@ -53,7 +50,7 @@ export const AuthenticatedFooter = ({ links = [] }: AuthenticatedFooterProps) =>
         )}
 
         <p className="text-xs whitespace-nowrap" style={{ color: "var(--cs-text-tertiary)" }}>
-          © {new Date().getFullYear()} Chefalio. All rights reserved.
+          © {new Date().getFullYear()} Crumb. All rights reserved.
         </p>
       </div>
     </footer>

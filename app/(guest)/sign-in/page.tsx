@@ -23,11 +23,11 @@ import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr";
 // reviewing the project can get into every dashboard without registering
 // or being handed real credentials out of band.
 const DEMO_ACCOUNTS = [
-  { role: "User", usernameOrEmail: "user@chefalio-demo.com" },
-  { role: "Chef", usernameOrEmail: "chef@chefalio-demo.com" },
-  { role: "Admin", usernameOrEmail: "admin@chefalio-demo.com" },
+  { role: "User", usernameOrEmail: "user@crumb-demo.com" },
+  { role: "Chef", usernameOrEmail: "chef@crumb-demo.com" },
+  { role: "Admin", usernameOrEmail: "admin@crumb-demo.com" },
 ] as const;
-const DEMO_PASSWORD = "Chefalio123!";
+const DEMO_PASSWORD = "CrumbDemo123!";
 
 function LoginForm() {
   const { login, resendVerification, isResendingVerification } = useAuth();

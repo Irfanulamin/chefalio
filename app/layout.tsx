@@ -23,18 +23,23 @@ const caveat = Caveat({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://chefalio.xyz";
+const siteUrl = "https://crumb.irfanulamin.dev";
 
+const description =
+  "Crumb is where chefs share recipes and sell cookbooks. Browse recipes for free, buy cookbooks from professional chefs, and publish your own.";
+
+// Icons and the social card come from the file conventions in app/
+// (icon.svg, favicon.ico, apple-icon.png, opengraph-image.png), so nothing
+// here points at an image.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Chefalio",
-    template: "Chefalio - %s",
+    default: "Crumb · Your feed, but make it dinner.",
+    template: "%s · Crumb",
   },
-  description:
-    "Chefalio is a recipe sharing and cookbook selling platform. Discover thousands of recipes, buy cookbooks from professional chefs, and share your culinary creations.",
+  description,
   keywords: [
-    "chefalio",
+    "crumb",
     "recipes",
     "cookbook",
     "chef",
@@ -47,25 +52,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Chefalio",
-    title: "Chefalio — Recipes & Cookbooks from Professional Chefs",
-    description:
-      "Discover recipes and buy cookbooks from professional chefs on Chefalio.",
-    images: [
-      {
-        url: "/assets/about-us.png",
-        width: 1200,
-        height: 630,
-        alt: "Chefalio — Recipes & Cookbooks",
-      },
-    ],
+    siteName: "Crumb",
+    title: "Crumb · Your feed, but make it dinner.",
+    description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Chefalio — Recipes & Cookbooks from Professional Chefs",
-    description:
-      "Discover recipes and buy cookbooks from professional chefs on Chefalio.",
-    images: ["/assets/about-us.png"],
+    title: "Crumb · Your feed, but make it dinner.",
+    description,
   },
   alternates: {
     canonical: siteUrl,
@@ -77,7 +71,7 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "Chefalio",
+      name: "Crumb",
       url: siteUrl,
       potentialAction: {
         "@type": "SearchAction",
@@ -90,11 +84,11 @@ const jsonLd = {
     },
     {
       "@type": "Organization",
-      name: "Chefalio",
+      name: "Crumb",
       url: siteUrl,
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl}/assets/about-us.png`,
+        url: `${siteUrl}/brand/crumb-lockup.svg`,
       },
     },
   ],

@@ -68,7 +68,7 @@ export function ChefCard({ chef, size = "default" }: ChefCardProps) {
         style={{
           height: cover,
           background:
-            "linear-gradient(135deg, var(--cs-accent-muted), var(--cs-surface-3))",
+            "linear-gradient(135deg in oklch, var(--cs-accent-muted), var(--cs-surface-3))",
         }}
       />
 

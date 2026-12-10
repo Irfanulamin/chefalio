@@ -119,7 +119,7 @@ export default function RecipesPage() {
 
   return (
     <div className="app-root">
-      <title>Chefalio — Recipes</title>
+      <title>Recipes · Crumb</title>
 
       <div className="page-content">
         <PageHeader

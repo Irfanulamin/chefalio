@@ -44,7 +44,7 @@ export default function CreateCookbookPage() {
 
   return (
     <>
-      <title>New cookbook – Chefalio</title>
+      <title>New cookbook · Crumb</title>
 
       <CreatePageShell
         title="New cookbook"

@@ -112,7 +112,7 @@ export default function ChefOrdersPage() {
 
   return (
     <>
-      <title>My Orders – Chefalio</title>
+      <title>My Orders · Crumb</title>
 
       <div className="space-y-5 max-w-7xl mx-auto">
         <PageHeader

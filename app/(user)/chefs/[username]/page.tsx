@@ -207,7 +207,7 @@ export default function ChefProfilePage() {
 
   return (
     <>
-      <title>{`${chef.fullName} — Chefalio`}</title>
+      <title>{`${chef.fullName} · Crumb`}</title>
       <div className="app-root">
         <div className="page-content space-y-6">
           <header className="ui-card flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-start">

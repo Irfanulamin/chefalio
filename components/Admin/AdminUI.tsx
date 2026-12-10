@@ -141,7 +141,7 @@ export function StatCard({
     <motion.div
       className="ui-card ui-card-interactive relative overflow-hidden"
       style={{
-        backgroundImage: `linear-gradient(90deg, ${t.fg}, color-mix(in oklab, ${t.fg} 30%, transparent))`,
+        backgroundImage: `linear-gradient(90deg in oklch, ${t.fg}, color-mix(in oklab, ${t.fg} 30%, transparent))`,
         backgroundSize: "100% 3px",
         backgroundRepeat: "no-repeat",
       }}

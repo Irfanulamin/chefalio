@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://chefalio.xyz";
+const siteUrl = "https://crumb.irfanulamin.dev";
 
 // Add new public routes here when they are created
 export default function sitemap(): MetadataRoute.Sitemap {

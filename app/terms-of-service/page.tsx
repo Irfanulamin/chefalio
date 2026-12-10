@@ -3,11 +3,11 @@ import { LegalPage, type LegalSection } from "@/components/common/LegalPage";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The ground rules for using Chefalio, a portfolio demo.",
+  description: "The ground rules for using Crumb, a portfolio demo.",
 };
 
 const SUMMARY = [
-  "Chefalio is a portfolio demo. Look around and try things.",
+  "Crumb is a portfolio demo. Look around and try things.",
   "Checkout is Stripe test mode. Nothing ships and nobody is charged.",
   "What you post stays yours. Keep it decent.",
   "It's provided as is and may be reset at any time.",
@@ -17,7 +17,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: "its-a-demo",
     heading: "It's a demo",
-    body: "Chefalio exists to show how a full product is built, end to end. Nothing is for sale, no cookbook ships and no chef is paid.",
+    body: "Crumb exists to show how a full product is built, end to end. Nothing is for sale, no cookbook ships and no chef is paid.",
   },
   {
     id: "your-account",
@@ -37,7 +37,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: "your-content",
     heading: "Your content",
-    body: "Recipes and photos you post stay yours. By posting them you let Chefalio show them on the site. Don't post anything that is:",
+    body: "Recipes and photos you post stay yours. By posting them you let Crumb show them on the site. Don't post anything that is:",
     points: [
       "Illegal, hateful or harassing.",
       "Copied from someone else without permission.",
@@ -47,7 +47,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: "no-guarantees",
     heading: "No guarantees",
-    body: "Chefalio is provided as is. It may go down, change, or be reset at any time, and content may be removed without notice.",
+    body: "Crumb is provided as is. It may go down, change, or be reset at any time, and content may be removed without notice.",
   },
 ];
 

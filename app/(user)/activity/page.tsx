@@ -34,7 +34,7 @@ export default function ActivityPage() {
 
   return (
     <>
-      <title>Chefalio — Activity</title>
+      <title>Activity · Crumb</title>
       <div className="app-root">
         <div className="page-content">
           <PageHeader
