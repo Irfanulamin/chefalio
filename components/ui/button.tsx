@@ -1,33 +1,53 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Crumb's one button: a keycap.
+ *
+ * The look lives in globals.css under `[data-slot="button"]` (search for
+ * "Keycap"): the button is the skirt, `::before` is the raised top face,
+ * and a solid edge plus a soft cast shadow give it height. Pressing sinks
+ * the face and drops the key onto its edge. This file only picks shape and
+ * size; the CSS reads `data-variant` and `data-size`, so keep those attributes.
+ *
+ * Variants follow shadcn: default (lime), secondary (black), outline,
+ * ghost (flat until hovered), destructive (red) and link.
+ * `xl` is the landing page's hero size.
+ */
 const buttonVariants = cva(
-  "tracking-tight cursor-pointer px-4 py-2 hover:shadow-sm hover:shadow-primary/50  uppercase group/button inline-flex shrink-0 items-center justify-center rounded-full bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] outline-none " +
+    "focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_oklab,var(--brand-lime)_70%,transparent)] focus-visible:ring-offset-2 focus-visible:ring-offset-white " +
+    "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 aria-busy:cursor-progress " +
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1.15em]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-black hover:bg-primary/80 ",
-        outline:
-          "border border-secondary bg-transparent text-secondary hover:bg-accent",
-        transparent: "bg-transparent hover:bg-transparent/50",
+        default: "",
+        secondary: "",
+        outline: "",
+        ghost: "",
+        destructive: "",
+        link: "h-auto rounded-none px-0 text-(--brand-forest) underline decoration-transparent underline-offset-4 hover:decoration-current",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-10 gap-1.5 px-6 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        xs: "h-8 px-3 text-[13px]",
+        sm: "h-9 px-4 text-[14px]",
+        default: "h-11 px-5 text-[15px]",
+        lg: "h-12 px-7 text-[15px]",
+        xl: "h-14 px-8 text-[16px]",
+        "icon-xs": "size-8 p-0 text-[14px]",
+        "icon-sm": "size-9 p-0 text-[14px]",
+        icon: "size-11 p-0 text-[15px]",
+        "icon-lg": "size-12 p-0 text-[16px]",
       },
     },
+    compoundVariants: [
+      { variant: "link", size: ["xs", "sm", "default", "lg", "xl"], className: "h-auto px-0" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -35,16 +55,23 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    /** Shows a spinner in place of the leading content and disables the button. */
+    loading?: boolean;
+  };
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-  }) {
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
 
   return (
@@ -52,9 +79,20 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      aria-busy={loading || undefined}
+      disabled={asChild ? undefined : disabled || loading}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {loading && !asChild ? (
+        <>
+          <CircleNotchIcon className="animate-spin" weight="bold" aria-hidden />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   );
 }
 

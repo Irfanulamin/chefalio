@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import {
   type ColumnDef,
   type Column,
@@ -122,13 +123,11 @@ export function SortableHeader<TData, TValue = unknown>({
 
   const sorted = column.getIsSorted()
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="xs"
       onClick={() => column.toggleSorting(sorted === "asc")}
-      className={cn(
-        base,
-        "inline-flex items-center gap-1 transition-colors duration-150 hover:text-[var(--cs-text-primary)]",
-        className,
-      )}
+      className={cn(base, "-ml-2 h-7 gap-1 px-2", className)}
       style={{ color: sorted ? "var(--cs-text-primary)" : "var(--cs-text-tertiary)" }}
     >
       {title}
@@ -139,7 +138,7 @@ export function SortableHeader<TData, TValue = unknown>({
       ) : (
         <ArrowsDownUpIcon size={10} />
       )}
-    </button>
+    </Button>
   )
 }
 
@@ -323,7 +322,7 @@ export function DataTable<TData>({
               return (
                 <div
                   key={fc.key}
-                  className="flex items-center rounded-[10px] p-0.5 shrink-0"
+                  className="flex items-center gap-1 rounded-full p-1 shrink-0"
                   style={{ backgroundColor: "var(--cs-surface-3)" }}
                 >
                   {fc.options.map((opt) => {
@@ -334,27 +333,17 @@ export function DataTable<TData>({
                     // background with the *inactive* gray text on top of
                     // it, which is what made Active/Inactive unreadable.
                     return (
-                      <button
+                      <Button
                         key={opt.value}
+                        variant={isActive ? "outline" : "ghost"}
+                        size="xs"
+                        aria-pressed={isActive}
                         onClick={() => onFilterChange?.(fc.key, opt.value)}
-                        className={cn(
-                          "px-3 h-7 text-xs font-medium rounded-lg transition-all duration-150 active:scale-[0.97]",
-                          isActive && opt.activeClassName,
-                        )}
-                        style={
-                          isActive
-                            ? isActive && opt.activeClassName
-                              ? undefined
-                              : {
-                                  backgroundColor: "var(--cs-surface-1)",
-                                  color: "var(--cs-text-primary)",
-                                  boxShadow: "var(--cs-shadow-chip)",
-                                }
-                            : { color: "var(--cs-text-secondary)" }
-                        }
+                        className={cn("h-7 whitespace-nowrap px-3 text-xs", isActive && opt.activeClassName)}
+                        style={{ color: isActive ? "var(--cs-text-primary)" : "var(--cs-text-secondary)" }}
                       >
                         {opt.label}
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
@@ -367,33 +356,23 @@ export function DataTable<TData>({
             return (
               <div
                 key={fc.key}
-                className="flex items-center rounded-[10px] p-0.5 shrink-0 overflow-x-auto"
+                className="flex items-center gap-1 rounded-full p-1 shrink-0 overflow-x-auto"
                 style={{ backgroundColor: "var(--cs-surface-3)" }}
               >
                 {fc.options.map((opt) => {
                   const isActive = (filterValues[fc.key] ?? "") === opt.value
                   return (
-                    <button
+                    <Button
                       key={`${fc.key}-${opt.value}`}
+                      variant={isActive ? "outline" : "ghost"}
+                      size="xs"
+                      aria-pressed={isActive}
                       onClick={() => onFilterChange?.(fc.key, opt.value)}
-                      className={cn(
-                        "px-3 h-7 text-xs font-medium rounded-lg whitespace-nowrap transition-all duration-150 active:scale-[0.97]",
-                        isActive && opt.activeClassName,
-                      )}
-                      style={
-                        isActive
-                          ? isActive && opt.activeClassName
-                            ? undefined
-                            : {
-                                backgroundColor: "var(--cs-surface-1)",
-                                color: "var(--cs-text-primary)",
-                                boxShadow: "var(--cs-shadow-chip)",
-                              }
-                          : { color: "var(--cs-text-secondary)" }
-                      }
+                      className={cn("h-7 whitespace-nowrap px-3 text-xs", isActive && opt.activeClassName)}
+                      style={{ color: isActive ? "var(--cs-text-primary)" : "var(--cs-text-secondary)" }}
                     >
                       {opt.label}
-                    </button>
+                    </Button>
                   )
                 })}
               </div>
@@ -562,19 +541,16 @@ export function DataTable<TData>({
                 label: "Next page",
               },
             ].map(({ dir, icon: Icon, disabled, label }) => (
-              <button
+              <Button
                 key={label}
+                variant="outline"
+                size="icon-xs"
                 aria-label={label}
                 onClick={() => pagination.onPageChange(pagination.page + dir)}
                 disabled={disabled}
-                className="h-7 w-7 flex items-center justify-center rounded-lg transition-colors duration-150 hover:bg-[var(--cs-hover)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                style={{
-                  border: "1px solid var(--cs-border-default)",
-                  color: "var(--cs-text-secondary)",
-                }}
               >
                 <Icon size={12} weight="bold" />
-              </button>
+              </Button>
             ))}
           </div>
         </div>

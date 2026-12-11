@@ -76,12 +76,15 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <button
-              className="focus-ring absolute top-4 right-4 rounded-lg p-1.5 transition-[background-color,color,transform] duration-150 active:scale-90 hover:bg-(--cs-hover)"
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="absolute top-3 right-3"
               style={{ color: "var(--cs-text-tertiary)" }}
+              aria-label="Close"
             >
               <XIcon size={16} />
-            </button>
+            </Button>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

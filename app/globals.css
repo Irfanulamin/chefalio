@@ -1020,3 +1020,193 @@ body:has(.studio-sheet) [data-slot="sheet-overlay"] {
     transition: box-shadow 150ms ease, border-color 150ms ease;
   }
 }
+
+/* ── Keycap: the look of every <Button> (components/ui/button.tsx) ────────
+ *
+ * Built like a real keycap seen slightly from above and in front:
+ *  - the button is the skirt, a darker band showing a little at the sides
+ *    and more at the front;
+ *  - ::before is the raised top face, lit along its upper lip;
+ *  - a solid edge and a soft cast shadow give it height.
+ * Pressing sinks the face and drops the key onto its edge; letting go
+ * springs it back. The depth was tuned by eye with the user: quiet enough
+ * to sit everywhere, deep enough to read as a key. Small and icon keys are
+ * a touch shallower so a row of them doesn't outweigh the main action.
+ *
+ * In @layer components so a utility class can still adjust one button.
+ */
+@layer components {
+  [data-slot="button"] {
+    --face: var(--brand-lime);
+    --edge: color-mix(in oklab, var(--brand-lime) 42%, var(--brand-forest));
+    --travel: 3px;
+    --lip: 1px;
+    --side: 1.5px;
+    --front: 3px;
+    isolation: isolate;
+    color: var(--brand-ink);
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--face) 84%, var(--edge)) 0%,
+      color-mix(in oklab, var(--face) 71%, var(--edge)) 100%
+    );
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--edge) 26%, transparent),
+      0 var(--travel) 0 var(--edge),
+      0 calc(var(--travel) + 5px) 12px -7px color-mix(in oklab, var(--edge) 50%, transparent);
+    transform: translateY(0);
+    transition:
+      transform 240ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      box-shadow 240ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      color 150ms ease-out;
+  }
+  [data-slot="button"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--lip) var(--side) var(--front) var(--side);
+    border-radius: inherit;
+    background:
+      radial-gradient(110% 120% at 50% -20%, rgb(255 255 255 / 0.22) 0%, transparent 60%),
+      linear-gradient(180deg, color-mix(in oklab, var(--face) 88%, white) 0%, var(--face) 55%, color-mix(in oklab, var(--face) 92%, var(--edge)) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 1px color-mix(in oklab, var(--edge) 20%, transparent),
+      0 1px 1px color-mix(in oklab, var(--edge) 30%, transparent);
+    transition:
+      inset 240ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      filter 160ms ease-out,
+      opacity 160ms ease-out;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    [data-slot="button"]:hover {
+      transform: translateY(-0.5px);
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--edge) 26%, transparent),
+        0 calc(var(--travel) + 0.5px) 0 var(--edge),
+        0 calc(var(--travel) + 7px) 14px -7px color-mix(in oklab, var(--edge) 50%, transparent);
+    }
+    [data-slot="button"]:hover::before {
+      filter: brightness(1.03);
+    }
+  }
+  [data-slot="button"]:active,
+  [data-slot="button"][data-pressed] {
+    transform: translateY(var(--travel));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--edge) 26%, transparent),
+      0 0 0 var(--edge),
+      0 1px 2px -1px color-mix(in oklab, var(--edge) 45%, transparent);
+    transition-duration: 70ms;
+    transition-timing-function: ease-out;
+  }
+  [data-slot="button"]:active::before,
+  [data-slot="button"][data-pressed]::before {
+    inset: calc(var(--lip) + 1px) var(--side) calc(var(--lip) + 1px) var(--side);
+    filter: brightness(0.97);
+    transition-duration: 70ms;
+  }
+
+  /* Variants */
+  [data-slot="button"][data-variant="secondary"] {
+    --face: color-mix(in oklab, var(--brand-ink) 90%, white);
+    --edge: var(--brand-ink);
+    color: var(--brand-white);
+  }
+  [data-slot="button"][data-variant="secondary"]::before {
+    background:
+      radial-gradient(110% 120% at 50% -20%, rgb(255 255 255 / 0.12) 0%, transparent 60%),
+      linear-gradient(180deg, color-mix(in oklab, var(--brand-ink) 76%, white) 0%, color-mix(in oklab, var(--brand-ink) 90%, white) 55%, var(--brand-ink) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 1px 1px rgb(17 17 16 / 0.5);
+  }
+  [data-slot="button"][data-variant="outline"] {
+    --face: var(--brand-white);
+    --edge: color-mix(in oklab, var(--brand-forest) 26%, white);
+    background: linear-gradient(180deg, var(--brand-mist), color-mix(in oklab, var(--brand-sage) 50%, var(--brand-mist)));
+  }
+  [data-slot="button"][data-variant="destructive"] {
+    --face: var(--brand-red);
+    --edge: color-mix(in oklab, var(--brand-red) 55%, var(--brand-ink));
+    color: var(--brand-white);
+  }
+  /* Ghost keys lie flat and only rise onto an edge when hovered or selected. */
+  [data-slot="button"][data-variant="ghost"] {
+    --face: var(--brand-mist);
+    --edge: var(--brand-sage);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+  }
+  [data-slot="button"][data-variant="ghost"]::before {
+    opacity: 0;
+  }
+  [data-slot="button"][data-variant="ghost"]:hover,
+  [data-slot="button"][data-variant="ghost"][data-state="on"],
+  [data-slot="button"][data-variant="ghost"][aria-expanded="true"] {
+    background: color-mix(in oklab, var(--brand-sage) 70%, var(--brand-mist));
+    box-shadow: 0 2px 0 var(--edge);
+    transform: none;
+  }
+  [data-slot="button"][data-variant="ghost"]:hover::before,
+  [data-slot="button"][data-variant="ghost"][data-state="on"]::before,
+  [data-slot="button"][data-variant="ghost"][aria-expanded="true"]::before {
+    opacity: 1;
+  }
+  [data-slot="button"][data-variant="ghost"]:active,
+  [data-slot="button"][data-variant="ghost"][data-pressed] {
+    box-shadow: none;
+    transform: translateY(2px);
+  }
+  [data-slot="button"][data-variant="link"] {
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  [data-slot="button"][data-variant="link"]::before {
+    display: none;
+  }
+
+  /* Sizes: small and icon keys are shallower; the hero key is deeper. */
+  [data-slot="button"]:is([data-size="xs"], [data-size="sm"], [data-size^="icon"]) {
+    --travel: 2.5px;
+    --lip: 0.75px;
+    --side: 1.25px;
+    --front: 2.5px;
+  }
+  [data-slot="button"][data-size="xl"] {
+    --travel: 4px;
+    --lip: 1.5px;
+    --side: 2px;
+    --front: 4px;
+  }
+
+  /* Disabled keys rest on their edge and don't move. */
+  [data-slot="button"]:disabled,
+  [data-slot="button"][aria-disabled="true"] {
+    transform: none;
+  }
+
+  /* A shortcut printed on a key: a small key of its own. */
+  .key-hint {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    font: 600 12px/1 var(--font-geist-mono, ui-monospace, monospace);
+    background: color-mix(in oklab, currentColor 12%, transparent);
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, currentColor 22%, transparent);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"],
+  [data-slot="button"]::before {
+    transition-duration: 0ms !important;
+  }
+}
