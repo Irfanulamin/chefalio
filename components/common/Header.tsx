@@ -65,6 +65,28 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // On the landing page, the guest link for the section on screen stays
+  // lit, so the bar shows where you are as well as where you can go.
+  const [section, setSection] = useState<string | null>(null);
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const els = GUEST_LINKS.map((l) => document.getElementById(l.href.slice(2))).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        // The band across the middle of the screen decides the section.
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setSection(hit.target.id);
+        else if (window.scrollY < window.innerHeight * 0.5) setSection(null);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+
   const closeSheet = () => setSheetOpen(false);
 
   return (
@@ -107,7 +129,15 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
           {!isLoading && (
             <nav className="hidden items-center gap-1 lg:flex">
               {(user ? NAV_LINKS : GUEST_LINKS).map((link) => (
-                <Button key={link.label} asChild variant="ghost" size="sm" className="font-medium">
+                <Button
+                  key={link.label}
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="font-medium"
+                  data-quiet
+                  aria-current={!user && link.href === `/#${section}` ? "location" : undefined}
+                >
                   <Link href={link.href}>{link.label}</Link>
                 </Button>
               ))}

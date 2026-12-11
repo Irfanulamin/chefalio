@@ -1160,6 +1160,27 @@ body:has(.studio-sheet) [data-slot="sheet-overlay"] {
     box-shadow: none;
     transform: translateY(2px);
   }
+  /* Quiet ghost (navbar links): no key rising, no bounce. Hover fades a
+     soft pill in place; the current section keeps a firmer one. Moving
+     the pointer along a row of these must not make them bob. */
+  [data-slot="button"][data-variant="ghost"][data-quiet] {
+    transition:
+      background-color 200ms ease-out,
+      color 150ms ease-out;
+  }
+  [data-slot="button"][data-variant="ghost"][data-quiet]::before {
+    display: none;
+  }
+  [data-slot="button"][data-variant="ghost"][data-quiet]:hover,
+  [data-slot="button"][data-variant="ghost"][data-quiet]:active {
+    background: color-mix(in oklab, var(--brand-sage) 45%, transparent);
+    box-shadow: none;
+    transform: none;
+  }
+  [data-slot="button"][data-variant="ghost"][data-quiet][aria-current] {
+    background: var(--brand-sage);
+    color: var(--brand-forest);
+  }
   [data-slot="button"][data-variant="link"] {
     background: none;
     box-shadow: none;
