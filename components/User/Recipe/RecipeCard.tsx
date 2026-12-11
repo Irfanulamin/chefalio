@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import type { Recipe, RecipeStats } from "@/types/recipes.type";
 import { useToggleLove, useToggleSave } from "@/hooks/useRecipe";
 import { difficultyDisplay, initialsOf } from "@/lib/recipe-display";
@@ -42,12 +43,14 @@ function StatToggle({
   const reduce = useReducedMotion();
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="xs"
       onClick={onToggle}
       aria-pressed={active}
       aria-label={label}
-      className="above-stretched-link focus-ring -m-1 flex items-center gap-1.5 rounded-lg p-1 transition-colors duration-150"
+      className="above-stretched-link -mx-1.5 h-7 gap-1.5 px-1.5"
       style={{ color: active ? activeColor : "var(--cs-text-tertiary)" }}
     >
       <motion.span
@@ -60,7 +63,7 @@ function StatToggle({
       <span className="ui-micro ui-numeric font-semibold">
         {count.toLocaleString()}
       </span>
-    </button>
+    </Button>
   );
 }
 

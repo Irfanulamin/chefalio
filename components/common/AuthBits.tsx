@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
-  ArrowRightIcon,
   CheckCircleIcon,
   InfoIcon,
   WarningCircleIcon,
@@ -70,34 +70,11 @@ export function AuthDivider({ label }: { label: string }) {
   );
 }
 
-/* Same pills as the hero: semibold 15px, a firm 0.97 press, ink primary
-   with a lime arrow that nudges on hover, white secondary with a faint
-   forest hairline. */
-const PILL =
-  "group inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-[transform,background-color,opacity] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55 motion-reduce:active:scale-100";
-const PRIMARY = { backgroundColor: "var(--brand-ink)", color: "var(--brand-white)" };
-const SECONDARY = {
-  color: "var(--brand-ink)",
-  border: "1px solid color-mix(in oklab, var(--brand-forest) 16%, transparent)",
-};
+/* The auth screens' actions are the site's one Button (a keycap), full
+   width at the large size. These wrappers only fix that shape and the
+   pending wording, so every auth page reads the same. */
 
-function Spinner() {
-  return <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />;
-}
-
-function Arrow() {
-  return (
-    <ArrowRightIcon
-      size={16}
-      weight="bold"
-      aria-hidden
-      className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-      style={{ color: "var(--brand-lime)" }}
-    />
-  );
-}
-
-/** The primary action: the hero's ink pill with the lime arrow. */
+/** The primary action: the lime key. */
 export function AuthSubmit({
   children,
   pending,
@@ -114,54 +91,41 @@ export function AuthSubmit({
   onClick?: () => void;
 }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled || pending} className={PILL} style={PRIMARY}>
-      {pending ? (
-        <>
-          <Spinner />
-          {pendingLabel ?? "Working…"}
-        </>
-      ) : (
-        <>
-          {children}
-          <Arrow />
-        </>
-      )}
-    </button>
+    <Button type={type} onClick={onClick} disabled={disabled} loading={pending} size="lg" className="w-full">
+      {pending ? (pendingLabel ?? "Working…") : children}
+    </Button>
   );
 }
 
 /** The primary look as a link, for "go somewhere" actions. */
 export function AuthPrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className={PILL} style={PRIMARY}>
-      {children}
-      <Arrow />
-    </Link>
+    <Button asChild size="lg" className="w-full">
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }
 
-/** The secondary action: the hero's white pill. */
+/** The secondary action: the white key. */
 export function AuthSecondary({
   children,
   onClick,
   disabled,
   type = "button",
+  icon: Icon,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   type?: "submit" | "button";
+  /** Optional glyph after the label, e.g. a demo role's icon. */
+  icon?: React.ElementType;
 }) {
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`${PILL} bg-white/80 hover:bg-white`}
-      style={SECONDARY}
-    >
+    <Button type={type} onClick={onClick} disabled={disabled} variant="outline" size="lg" className="w-full">
       {children}
-    </button>
+      {Icon && <Icon size={18} weight="duotone" aria-hidden />}
+    </Button>
   );
 }
 

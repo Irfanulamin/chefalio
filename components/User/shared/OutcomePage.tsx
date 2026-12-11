@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/recipe-display";
@@ -96,27 +97,13 @@ export function OutcomePage({
         </dl>
 
         <div className="flex flex-col gap-2.5">
-          <Link
-            href={primary.href}
-            className="focus-ring block rounded-xl px-6 py-3 text-center text-sm font-semibold transition-opacity duration-150 hover:opacity-90"
-            style={{
-              backgroundColor: "var(--primary)",
-              color: "var(--primary-foreground)",
-            }}
-          >
-            {primary.label}
-          </Link>
+          <Button asChild className="w-full">
+            <Link href={primary.href}>{primary.label}</Link>
+          </Button>
           {secondary && (
-            <Link
-              href={secondary.href}
-              className="focus-ring block rounded-xl px-6 py-2.5 text-center text-sm font-medium transition-colors duration-150"
-              style={{
-                border: "1px solid var(--cs-border-default)",
-                color: "var(--cs-text-secondary)",
-              }}
-            >
-              {secondary.label}
-            </Link>
+            <Button asChild variant="outline" className="w-full">
+              <Link href={secondary.href}>{secondary.label}</Link>
+            </Button>
           )}
         </div>
       </div>

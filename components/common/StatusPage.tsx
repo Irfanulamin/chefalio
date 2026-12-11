@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 import type { ReactNode } from "react";
 import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
@@ -86,25 +87,24 @@ export function StatusPage({
   );
 }
 
-/* Buttons: text only, 44px tall, press-to-shrink feedback. Forest fill for
-   the one promoted action, a white outlined pill for the other. */
-const base =
-  "inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 text-[14px] font-medium transition-[transform,opacity,background-color] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100";
-const primary = { background: "var(--brand-forest)", color: "var(--brand-white)" };
-const secondary = {
-  background: "var(--brand-white)",
-  color: "var(--cs-text-primary)",
-  border: "1px solid var(--cs-border-default)",
-};
-
-/** Filled pill, the one promoted action. */
+/* Actions are the site's Button: the lime key for the one promoted
+   action, the white key for the other. */
+/** The one promoted action. */
 export function StatusPrimaryAction(props: React.ComponentProps<typeof Link>) {
-  return <Link {...props} className={`${base} hover:opacity-90`} style={primary} />;
+  return (
+    <Button asChild>
+      <Link {...props} />
+    </Button>
+  );
 }
 
-/** Outlined pill, same shape, no fill. */
+/** The other action: the white key. */
 export function StatusSecondaryAction(props: React.ComponentProps<typeof Link>) {
-  return <Link {...props} className={`${base} hover:bg-(--cs-hover)`} style={secondary} />;
+  return (
+    <Button asChild variant="outline">
+      <Link {...props} />
+    </Button>
+  );
 }
 
 /** Same two looks as a real `<button>`, for actions that aren't a URL
@@ -113,14 +113,7 @@ export function StatusButtonAction({
   variant = "secondary",
   ...props
 }: React.ComponentProps<"button"> & { variant?: "primary" | "secondary" }) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={`${base} ${variant === "primary" ? "hover:opacity-90" : "hover:bg-(--cs-hover)"}`}
-      style={variant === "primary" ? primary : secondary}
-    />
-  );
+  return <Button type="button" variant={variant === "primary" ? "default" : "outline"} {...props} />;
 }
 
 export function useHomeHref(profile: { role?: string } | undefined) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import type { ElementType, ReactNode } from "react";
 import Link from "next/link";
@@ -217,25 +218,29 @@ export function ConsoleShell({
             style={{ borderBottom: "1px solid var(--cs-border-subtle)" }}
           >
             {collapsed ? (
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => setCollapsed(false)}
-                className="focus-ring mx-auto flex h-8 w-8 items-center justify-center rounded-lg transition-[background-color,transform] duration-150 hover:bg-(--cs-hover) active:scale-90"
+                className="mx-auto"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
                 <LogoMark size={22} decorative />
-              </button>
+              </Button>
             ) : (
               <>
                 <ConsoleLogo prefix={logoPrefix} qualifier={logoQualifier} href={logoHref} />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setCollapsed(true)}
-                  className="focus-ring flex h-7 w-7 items-center justify-center rounded-lg transition-[background-color,transform] duration-150 shrink-0 hover:bg-(--cs-hover) active:scale-90"
                   style={{ color: "var(--cs-text-tertiary)" }}
                   title="Collapse sidebar"
+                  aria-label="Collapse sidebar"
                 >
                   <SidebarSimpleIcon size={15} />
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -271,13 +276,15 @@ export function ConsoleShell({
             <div className="flex items-center gap-3 min-w-0">
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
-                  <button
-                    className="focus-ring flex md:hidden h-8 w-8 items-center justify-center rounded-lg transition-[background-color,transform] duration-150 hover:bg-(--cs-hover) active:scale-90"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="md:hidden"
                     style={{ color: "var(--cs-text-secondary)" }}
                     aria-label="Open navigation"
                   >
                     <ListIcon size={16} />
-                  </button>
+                  </Button>
                 </SheetTrigger>
                 <SheetContent
                   side="left"

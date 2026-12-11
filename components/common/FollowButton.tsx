@@ -1,10 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 import { UserPlusIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { useFollowStatus, useFollowChef, useUnfollowChef } from "@/hooks/useFollow";
 import { useProfile } from "@/hooks/useAuth";
-import { SPRING } from "@/lib/motion";
 
 /**
  * Follow/unfollow, with the "you're already following" state distinct
@@ -25,7 +24,6 @@ export function FollowButton({
   const { status, isLoading } = useFollowStatus(chefId);
   const follow = useFollowChef();
   const unfollow = useUnfollowChef();
-  const reduce = useReducedMotion();
 
   // Not for your own profile, and not before we know who's asking.
   if (!profile || profile.username === chefUsername) return null;
@@ -42,25 +40,12 @@ export function FollowButton({
   const pending = follow.isPending || unfollow.isPending;
 
   return (
-    <motion.button
+    <Button
       type="button"
-      disabled={pending}
+      variant={isFollowing ? "outline" : "secondary"}
+      size="sm"
+      loading={pending}
       onClick={() => (isFollowing ? unfollow.mutate(chefId) : follow.mutate(chefId))}
-      whileTap={reduce ? undefined : { scale: 0.96 }}
-      transition={SPRING.snappy}
-      className="focus-ring flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-70"
-      style={
-        isFollowing
-          ? {
-              border: "1px solid var(--cs-border-default)",
-              color: "var(--cs-text-primary)",
-              backgroundColor: "var(--cs-surface-1)",
-            }
-          : {
-              backgroundColor: "var(--primary)",
-              color: "var(--primary-foreground)",
-            }
-      }
     >
       {isFollowing ? (
         <>
@@ -73,7 +58,7 @@ export function FollowButton({
           Follow
         </>
       )}
-    </motion.button>
+    </Button>
   );
 }
 

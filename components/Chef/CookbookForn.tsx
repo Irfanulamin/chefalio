@@ -209,7 +209,6 @@ export default function CookbookForm({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 h-9 text-sm rounded-lg"
           >
             {isSubmitting ? "Saving…" : submitLabel}
           </Button>

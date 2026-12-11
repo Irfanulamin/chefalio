@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useId, useState } from "react";
 import type { Icon } from "@phosphor-icons/react";
 import {
@@ -100,16 +101,18 @@ export function AuthField({
               />
 
               {isPassword && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setReveal((v) => !v)}
                   aria-label={reveal ? "Hide password" : "Show password"}
                   aria-pressed={reveal}
-                  className="focus-ring absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--cs-hover)]"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2"
                   style={{ color: "var(--cs-text-tertiary)" }}
                 >
                   {reveal ? <EyeSlashIcon size={17} /> : <EyeIcon size={17} />}
-                </button>
+                </Button>
               )}
             </div>
 

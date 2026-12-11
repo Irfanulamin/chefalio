@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { CircleNotchIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { useId } from "react";
 
@@ -71,15 +72,17 @@ export function SearchField({
         />
       ) : (
         value && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onChange("")}
             aria-label={`Clear ${label.toLowerCase()}`}
-            className="focus-ring shrink-0 rounded-full p-0.5 transition-colors"
+            className="size-6"
             style={{ color: "var(--cs-text-tertiary)" }}
           >
             <XIcon size={14} />
-          </button>
+          </Button>
         )
       )}
     </div>

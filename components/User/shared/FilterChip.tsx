@@ -1,16 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-import { EASE, SPRING } from "@/lib/motion";
-
-/**
- * A chip is small and already carries a colour change, so the landing
- * page's 1.18 pop would read as a jolt here. This is the same gesture at
- * chip scale: enough to confirm the tap landed, not enough to notice as
- * an animation.
- */
-const CHIP_POP = [1, 1.06, 1];
+import { Button } from "@/components/ui/button";
 
 type FilterChipProps = {
   children: ReactNode;
@@ -25,15 +16,10 @@ type FilterChipProps = {
 /**
  * The app's one filter control: difficulty, tags, author, everything.
  *
- * The difficulty chips used to be colour-coded even when unselected —
- * emerald for beginner, amber for intermediate, rose for advance — so a
- * row of three unpicked filters read like a traffic light, and the one
- * you had actually chosen had nothing distinctive left to say. Colour
- * now means *selected* and nothing else, which is the only way a glance
- * at a filter bar can answer "what am I filtered by".
- *
- * The visual states live in `.ui-chip` so a non-interactive tag pill
- * renders identically to an interactive one.
+ * Built on the site's Button, so a chip presses like every other key.
+ * Colour means *selected* and nothing else: a selected chip is the black
+ * key, an unselected one the white key, which is the only way a glance at
+ * a filter bar can answer "what am I filtered by".
  */
 export function FilterChip({
   children,
@@ -43,26 +29,20 @@ export function FilterChip({
   disabled = false,
   className = "",
 }: FilterChipProps) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.button
+    <Button
       type="button"
+      variant={active ? "secondary" : "outline"}
+      size="xs"
       onClick={onToggle}
       disabled={disabled}
       data-active={active}
       aria-pressed={active}
-      className={`ui-chip ${className}`}
-      animate={reduce ? undefined : { scale: active ? CHIP_POP : 1 }}
-      whileTap={reduce || disabled ? undefined : { scale: 0.96 }}
-      transition={{
-        ...SPRING.snappy,
-        scale: { duration: 0.24, times: [0, 0.45, 1], ease: EASE },
-      }}
+      className={className}
     >
       {children}
       {trailing}
-    </motion.button>
+    </Button>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 interface EmptyStateProps {
@@ -49,16 +50,9 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
       </p>
 
       {action && (
-        <Link
-          href={action.href}
-          className="focus-ring mt-5 rounded-full px-5 py-2 text-sm font-semibold transition-opacity duration-150 hover:opacity-90"
-          style={{
-            backgroundColor: "var(--primary)",
-            color: "var(--primary-foreground)",
-          }}
-        >
-          {action.label}
-        </Link>
+        <Button asChild size="sm" className="mt-5">
+          <Link href={action.href}>{action.label}</Link>
+        </Button>
       )}
     </div>
   );

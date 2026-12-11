@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Recipe } from "@/types/recipes.type";
 import { RecipeCard } from "./RecipeCard";
 import { useBatchRecipeStats } from "@/hooks/useRecipe";
@@ -81,13 +82,9 @@ export const RecipeGrid = ({
 
       {hasActiveFilters && onClearFilters && data && data.length > 0 && (
         <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="ui-chip focus-ring"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
             Clear filters
-          </button>
+          </Button>
         </div>
       )}
     </>

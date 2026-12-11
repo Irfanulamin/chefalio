@@ -1,8 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckIcon, CookingPotIcon, ChefHatIcon, ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "./Logo";
 
 /**
@@ -100,8 +101,15 @@ export const DEMO_ROLES = [
   { role: "Admin", label: "Admin" },
 ] as const;
 
-/** The demo shortcut. Says plainly what it is, then three pill buttons:
-    white, full width, lime fill on hover, an arrow that slides. */
+/** One glyph per demo role, shared by the panel and the phone layout. */
+export const DEMO_ROLE_ICONS = {
+  User: CookingPotIcon,
+  Chef: ChefHatIcon,
+  Admin: ShieldCheckIcon,
+} as const;
+
+/** The demo shortcut. Says plainly what it is, then three white keys,
+    each led by its role's icon. */
 export function DemoRoles({
   onPick,
   pending,
@@ -124,28 +132,25 @@ export function DemoRoles({
       <div className="mt-10 space-y-3">
         {DEMO_ROLES.map(({ role, label }) => {
           const busy = pending === role;
+          const Icon = DEMO_ROLE_ICONS[role];
           return (
-            <button
+            <Button
               key={role}
               type="button"
+              variant="outline"
+              size="xl"
               onClick={() => onPick(role)}
-              disabled={pending !== null}
-              className="demo-pill group flex h-14 w-full cursor-pointer items-center justify-between rounded-full pl-6 pr-2 text-[16px] font-semibold transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] disabled:cursor-default motion-reduce:active:scale-100"
-              style={{ color: "var(--brand-ink)", opacity: pending && !busy ? 0.45 : 1 }}
+              disabled={pending !== null && !busy}
+              aria-busy={busy || undefined}
+              className="w-full justify-start gap-3 pl-6"
             >
-              <span>{busy ? "Signing you in…" : `Continue as ${label}`}</span>
-              <span
-                aria-hidden
-                className="flex size-10 items-center justify-center rounded-full"
-                style={{ background: "var(--brand-forest)", color: "var(--brand-lime)" }}
-              >
-                {busy ? (
-                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  <ArrowRightIcon size={18} weight="bold" className="transition-transform duration-300 group-hover:translate-x-0.5" />
-                )}
-              </span>
-            </button>
+              {busy ? (
+                <span aria-hidden className="size-[18px] animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <Icon size={20} weight="duotone" aria-hidden />
+              )}
+              {busy ? "Signing you in…" : `Continue as ${label}`}
+            </Button>
           );
         })}
       </div>
@@ -153,11 +158,6 @@ export function DemoRoles({
       <p className="mt-8 text-[14px]" style={{ color: "color-mix(in oklch, var(--brand-sage) 75%, transparent)" }}>
         Demo accounts are read-only, so click around freely.
       </p>
-
-      <style>{`
-        .demo-pill { background: var(--brand-white); }
-        .demo-pill:hover:not(:disabled), .demo-pill:focus-visible { background: var(--brand-lime); outline: none; }
-      `}</style>
     </div>
   );
 }

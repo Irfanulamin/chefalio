@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -288,14 +289,16 @@ export function ImageDropzone({
             >
               <WarningCircleIcon size={14} weight="fill" className="mt-px shrink-0" />
               <p className="flex-1">{error}</p>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => setError(null)}
                 aria-label="Dismiss"
-                className="shrink-0 transition-opacity hover:opacity-60"
+                className="size-6"
               >
                 <XIcon size={11} weight="bold" />
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}
@@ -337,19 +340,16 @@ function SlotAction({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant={tone === "danger" ? "destructive" : "secondary"}
+      size="icon-xs"
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full text-white transition-transform duration-150 active:scale-90"
-      style={{
-        backgroundColor: tone === "danger" ? "rgba(17,17,16,0.62)" : "rgba(17,17,16,0.45)",
-        backdropFilter: "blur(6px)",
-        WebkitBackdropFilter: "blur(6px)",
-      }}
+      className="absolute right-1.5 top-1.5 z-10 size-6"
     >
       {children}
-    </button>
+    </Button>
   );
 }

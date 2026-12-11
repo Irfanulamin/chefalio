@@ -496,7 +496,6 @@ export default function RecipeForm({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 h-9 text-sm rounded-lg"
           >
             {isSubmitting ? "Saving…" : submitLabel}
           </Button>
@@ -519,16 +518,18 @@ function StepArrow({
 }) {
   const Icon = dir === "up" ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-xs"
       onClick={onClick}
       disabled={disabled}
       aria-label={`Move step ${dir}`}
-      className="flex h-5 w-6 items-center justify-center rounded-md transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-90 disabled:opacity-20 disabled:pointer-events-none"
+      className="w-6"
       style={{ color: "var(--cs-text-tertiary)" }}
     >
       <Icon size={10} weight="bold" />
-    </button>
+    </Button>
   );
 }
 

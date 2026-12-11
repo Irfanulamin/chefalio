@@ -79,15 +79,7 @@ export function DeleteDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-2">
-          <AlertDialogCancel
-            className="rounded-lg h-9 mt-0"
-            style={{
-              border: "1px solid var(--cs-border-default)",
-              backgroundColor: "var(--cs-surface-2)",
-              color: "var(--cs-text-primary)",
-            }}
-            disabled={isDeleting}
-          >
+          <AlertDialogCancel size="sm" className="mt-0" disabled={isDeleting}>
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
@@ -99,8 +91,8 @@ export function DeleteDialog({
               onConfirm();
             }}
             disabled={isDeleting}
-            className="rounded-lg h-9 text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: "var(--cv-critical)" }}
+            variant="destructive"
+            size="sm"
           >
             {isDeleting ? "Deleting…" : "Delete"}
           </AlertDialogAction>

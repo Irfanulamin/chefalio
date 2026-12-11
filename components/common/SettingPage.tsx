@@ -252,7 +252,7 @@ function ChefProfileForm({ initial }: { initial: ChefProfile | null }) {
             size="sm"
             onClick={addGenre}
             disabled={!genreInput.trim()}
-            className="h-9 px-3 shrink-0 rounded-[10px]"
+            className="shrink-0 rounded-[10px]"
             aria-label="Add genre"
           >
             <PlusIcon size={14} />
@@ -401,7 +401,7 @@ function ChefProfileForm({ initial }: { initial: ChefProfile | null }) {
               size="sm"
               onClick={addAchievement}
               disabled={!newTitle.trim()}
-              className="h-9 gap-1.5 rounded-[10px] ml-auto"
+              className="rounded-[10px] ml-auto"
             >
               <PlusIcon size={14} /> Add
             </Button>
@@ -410,7 +410,7 @@ function ChefProfileForm({ initial }: { initial: ChefProfile | null }) {
       </SettingsSection>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="h-10 rounded-lg">
+        <Button type="submit" disabled={isPending}>
           {isPending ? "Saving…" : "Save chef profile"}
         </Button>
       </div>
@@ -634,7 +634,6 @@ function SecurityTab() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 rounded-lg transition-transform duration-150 active:scale-[0.98]"
             >
               {isSubmitting ? "Updating…" : "Update password"}
             </Button>
@@ -790,7 +789,7 @@ export default function SettingsPage() {
                   <FormField key={def.name} form={profileForm} {...def} />
                 ))}
                 <div className="flex justify-end pt-2">
-                  <Button type="submit" className="h-10 rounded-lg">
+                  <Button type="submit">
                     Save changes
                   </Button>
                 </div>

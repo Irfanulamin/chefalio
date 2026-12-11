@@ -49,14 +49,12 @@ export function CreatePageShell({
 }) {
   return (
     <div className="max-w-3xl mx-auto pb-20">
-      <Link
-        href={backHref}
-        className="inline-flex items-center gap-1.5 h-8 -ml-2 px-2 rounded-lg text-sm transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.98]"
-        style={{ color: "var(--cs-text-tertiary)" }}
-      >
-        <ArrowLeftIcon size={14} weight="bold" />
-        {backLabel}
-      </Link>
+      <Button asChild variant="ghost" size="xs" className="-ml-2" style={{ color: "var(--cs-text-tertiary)" }}>
+        <Link href={backHref}>
+          <ArrowLeftIcon size={14} weight="bold" />
+          {backLabel}
+        </Link>
+      </Button>
 
       <header className="mt-3 mb-5">
         {/* Large text takes negative tracking; the body line below it
@@ -87,17 +85,10 @@ export function CreatePageShell({
           borderTop: "1px solid var(--cs-border-subtle)",
         }}
       >
-        <Link href={backHref}>
-          <Button type="button" variant="outline" className="h-9 rounded-lg text-sm">
-            Cancel
-          </Button>
-        </Link>
-        <Button
-          type="submit"
-          form={formId}
-          disabled={isSubmitting}
-          className="h-9 rounded-lg text-sm px-5"
-        >
+        <Button asChild variant="outline">
+          <Link href={backHref}>Cancel</Link>
+        </Button>
+        <Button type="submit" form={formId} loading={isSubmitting}>
           {isSubmitting ? "Publishing…" : submitLabel}
         </Button>
       </div>

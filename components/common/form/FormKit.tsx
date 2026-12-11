@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { PlusIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
 import { SPRING, POP, POP_TRANSITION } from "@/lib/motion";
@@ -103,16 +104,10 @@ export function AddButton({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-1 h-7 px-2.5 shrink-0 text-xs font-medium rounded-lg transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.96] disabled:opacity-40 disabled:pointer-events-none"
-      style={{ color: "var(--cs-accent-text)" }}
-    >
+    <Button type="button" variant="outline" size="xs" onClick={onClick} disabled={disabled}>
       <PlusIcon size={12} weight="bold" />
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -215,23 +210,23 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   name: string;
 }) {
-  const reduceMotion = useReducedMotion();
-
   return (
     <div
       role="radiogroup"
       aria-label={name}
-      className="inline-flex p-0.5 rounded-xl w-full sm:w-auto"
+      className="inline-flex gap-1 p-1 rounded-full w-full sm:w-auto"
       style={{ backgroundColor: "var(--cs-surface-3)" }}
     >
       {options.map((opt) => {
         const selected = value === opt.value;
         return (
-          <button
+          <Button
             key={opt.value}
             type="button"
             role="radio"
             aria-checked={selected}
+            variant={selected ? "outline" : "ghost"}
+            size="xs"
             onClick={() => onChange(opt.value)}
             /* `min-w-0` + `truncate` on the label: `flex-1` sets the
                basis to 0 but leaves `min-width: auto`, so three segments
@@ -239,20 +234,9 @@ export function SegmentedControl<T extends string>({
                "Intermediate", "Advanced") would overflow rather than
                divide the space. Narrow padding on phones buys most of
                what's needed; the truncation is the floor. */
-            className="relative flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3.5 text-xs font-medium rounded-[10px] transition-transform duration-100 active:scale-[0.97]"
+            className="flex-1 sm:flex-initial min-w-0 gap-1.5 px-2.5 sm:px-3.5 text-xs"
             style={{ color: selected ? "var(--cs-text-primary)" : "var(--cs-text-secondary)" }}
           >
-            {selected && (
-              <motion.span
-                layoutId={`seg-${name}`}
-                className="absolute inset-0 rounded-[10px]"
-                style={{
-                  backgroundColor: "var(--cs-surface-1)",
-                  boxShadow: "var(--cs-shadow-chip)",
-                }}
-                transition={reduceMotion ? { duration: 0 } : SPRING.snappy}
-              />
-            )}
             {opt.dot && (
               <span
                 aria-hidden
@@ -261,7 +245,7 @@ export function SegmentedControl<T extends string>({
               />
             )}
             <span className="relative truncate">{opt.label}</span>
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -298,21 +282,12 @@ export function Chip({
       }
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
       transition={reduceMotion ? { duration: 0.15 } : { ...SPRING.snappy, scale: POP_TRANSITION }}
-      className="inline-flex items-center gap-1 h-7 pl-2.5 pr-1 text-xs font-medium rounded-lg"
-      style={{
-        backgroundColor: "var(--cs-accent-muted)",
-        color: "var(--cs-accent-text)",
-      }}
+      className="inline-flex"
     >
-      #{label}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${label}`}
-        className="flex h-5 w-5 items-center justify-center rounded-md transition-[background-color,transform] duration-150 hover:bg-[var(--cs-active)] active:scale-90"
-      >
+      <Button type="button" variant="secondary" size="xs" onClick={onRemove} aria-label={`Remove ${label}`}>
+        #{label}
         <XIcon size={10} weight="bold" />
-      </button>
+      </Button>
     </motion.span>
   );
 }
@@ -328,18 +303,9 @@ export function SuggestionChip({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center h-7 px-2.5 text-xs rounded-lg transition-[background-color,border-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.96] disabled:opacity-30 disabled:pointer-events-none"
-      style={{
-        border: "1px solid var(--cs-border-default)",
-        color: "var(--cs-text-secondary)",
-      }}
-    >
+    <Button type="button" variant="outline" size="xs" onClick={onClick} disabled={disabled}>
       #{label}
-    </button>
+    </Button>
   );
 }
 
@@ -360,18 +326,16 @@ export function RemoveButton({
   className?: string;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-xs"
       onClick={onClick}
       aria-label={label}
-      className={cn(
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 hover:text-[var(--cs-danger-fg)] hover:bg-[var(--cs-danger-bg)] active:scale-90",
-        className,
-      )}
-      style={{ color: "var(--cs-text-tertiary)" }}
+      className={cn("text-(--cs-danger-fg)", className)}
     >
       <XIcon size={13} weight="bold" />
-    </button>
+    </Button>
   );
 }
 

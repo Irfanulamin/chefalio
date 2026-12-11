@@ -159,7 +159,6 @@ export function EditSheet({
           <Button
             type="button"
             variant="outline"
-            className="h-9 rounded-lg text-sm"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >
@@ -169,7 +168,6 @@ export function EditSheet({
             type="submit"
             form={formId}
             disabled={isSubmitting}
-            className="h-9 rounded-lg text-sm px-5"
           >
             {isSubmitting ? "Saving…" : submitLabel}
           </Button>

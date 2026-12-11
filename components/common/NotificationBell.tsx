@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import {
   BellIcon,
@@ -84,7 +85,9 @@ export function NotificationBell() {
 
   return (
     <div ref={containerRef} className="relative">
-      <button
+      <Button
+        variant="ghost"
+        size="icon-sm"
         onClick={handleOpen}
         aria-label={
           unreadCount > 0
@@ -93,7 +96,6 @@ export function NotificationBell() {
         }
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="focus-ring relative rounded-md p-1.5 transition-colors"
         style={{
           color: open ? "var(--cs-text-primary)" : "var(--cs-text-secondary)",
         }}
@@ -108,7 +110,7 @@ export function NotificationBell() {
             }}
           />
         )}
-      </button>
+      </Button>
 
       <AnimatePresence>
         {open && (

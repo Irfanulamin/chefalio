@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { FilterChip } from "@/components/User/shared/FilterChip";
 import { SearchField } from "@/components/User/shared/SearchField";
 import { TagIcon } from "@phosphor-icons/react";
@@ -103,15 +104,10 @@ export const RecipeFilters = ({
         />
 
         {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            className="ui-chip focus-ring"
-            style={{ color: "var(--cs-text-secondary)" }}
-          >
+          <Button type="button" variant="outline" size="xs" onClick={clearAllFilters}>
             <XIcon size={13} aria-hidden />
             Clear all
-          </button>
+          </Button>
         )}
       </div>
 

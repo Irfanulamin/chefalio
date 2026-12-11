@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Button } from "@/components/ui/button";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { useDropzone, FileRejection } from "react-dropzone";
 import { Field, FieldDescription, FieldLabel } from "../ui/field";
@@ -51,15 +52,17 @@ const ErrorToast = ({ message, onDismiss }: ToastProps) => {
       <p className="ui-caption flex-1" style={{ color: "var(--cs-text-primary)" }}>
         {message}
       </p>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="focus-ring shrink-0 rounded-md transition-colors"
+        className="size-6"
         style={{ color: "var(--cs-text-tertiary)" }}
       >
         <XIcon size={14} weight="bold" />
-      </button>
+      </Button>
     </div>
   );
 };
@@ -207,18 +210,19 @@ const ImageDropzoneField = ({
                 Replace image
               </span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon-xs"
               aria-label="Remove image"
               onClick={(e) => {
                 e.stopPropagation();
                 removeFile(0);
               }}
-              className="material-thick focus-ring absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full"
-              style={{ color: "var(--cs-text-primary)" }}
+              className="absolute right-2 top-2 z-10 size-7"
             >
               <XIcon size={12} weight="bold" />
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -299,15 +303,16 @@ const ImageDropzoneField = ({
                 height={200}
                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon-xs"
                 aria-label={`Remove ${file.name}`}
                 onClick={() => removeFile(index)}
-                className="material-thick focus-ring absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full opacity-0 transition-opacity duration-150 focus:opacity-100 group-hover:opacity-100"
-                style={{ color: "var(--cs-text-primary)" }}
+                className="absolute right-1 top-1 size-6 opacity-0 focus:opacity-100 group-hover:opacity-100"
               >
                 <XIcon size={10} weight="bold" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -406,25 +411,21 @@ export const FormField = ({
                   autoComplete="off"
                   className="pr-10"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-0 flex items-center justify-center w-10 transition-colors duration-150 focus:outline-none rounded-r"
+                  className="absolute right-1 top-1/2 size-7 -translate-y-1/2"
                   style={{ color: "var(--cs-text-tertiary)" }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.color = "var(--cs-text-primary)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.color = "var(--cs-text-tertiary)")
-                  }
                 >
                   {showPassword ? (
                     <EyeSlashIcon size={32} weight="fill" className="w-4 h-4" />
                   ) : (
                     <EyeIcon size={32} weight="fill" className="w-4 h-4" />
                   )}
-                </button>
+                </Button>
               </div>
             ) : (
               <Input

@@ -1,9 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import {
-  ArrowRightIcon,
   SignOutIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "framer-motion";
@@ -107,15 +107,9 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
           {!isLoading && (
             <nav className="hidden items-center gap-1 lg:flex">
               {(user ? NAV_LINKS : GUEST_LINKS).map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  // Ink, not the 64% grey: over the sage hero and the blurred
-                  // pill, grey reads washed out. Hover goes forest.
-                  className="rounded-full px-3 py-1.5 text-[15px] text-[var(--cs-text-primary)] transition-colors duration-150 hover:bg-[var(--cs-accent-muted)] hover:text-[var(--brand-forest)]"
-                >
-                  {link.label}
-                </Link>
+                <Button key={link.label} asChild variant="ghost" size="sm" className="font-medium">
+                  <Link href={link.href}>{link.label}</Link>
+                </Button>
               ))}
             </nav>
           )}
@@ -131,19 +125,9 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
               // screen itself links to sign-up for anyone who needs it. A
               // second nav button whose only job is "I don't have an
               // account yet" doesn't earn a permanent slot in the bar.
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: "spring", bounce: 0, duration: 0.26 }}
-                onClick={() => router.push("/sign-in")}
-                className="type-caption cursor-pointer rounded-full px-4 py-2 font-semibold"
-                style={{
-                  backgroundColor: "var(--primary)",
-                  color: "var(--primary-foreground)",
-                }}
-              >
-                Get started
-              </motion.button>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/sign-in">Get started</Link>
+              </Button>
             )}
           </div>
 
@@ -160,14 +144,9 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
             )}
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
-                <button
-                  type="button"
-                  className="focus-ring grid h-10 w-10 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.94]"
-                  style={{ color: "var(--cs-text-primary)" }}
-                  aria-label="Open menu"
-                >
+                <Button variant="ghost" size="icon" aria-label="Open menu">
                   <ListIcon size={22} />
-                </button>
+                </Button>
               </SheetTrigger>
 
               <SheetContent
@@ -203,14 +182,9 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
                     </Link>
                   </SheetTitle>
                   <SheetClose asChild>
-                    <button
-                      type="button"
-                      className="focus-ring grid h-10 w-10 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.94]"
-                      style={{ color: "var(--cs-text-primary)" }}
-                      aria-label="Close menu"
-                    >
+                    <Button variant="ghost" size="icon" aria-label="Close menu">
                       <XIcon size={22} />
-                    </button>
+                    </Button>
                   </SheetClose>
                 </SheetHeader>
 
@@ -253,44 +227,27 @@ export const Header = ({ intro = false }: { intro?: boolean }) => {
                     }}
                   >
                     {user ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="w-full"
                         onClick={() => {
                           logout();
                           router.push("/");
                           closeSheet();
                         }}
-                        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white/80 px-7 text-[15px] font-semibold transition-[transform,background-color] duration-100 ease-out hover:bg-white active:scale-[0.97]"
-                        style={{
-                          color: "var(--brand-ink)",
-                          border:
-                            "1px solid color-mix(in oklab, var(--brand-forest) 16%, transparent)",
-                        }}
                       >
-                        <SignOutIcon size={16} weight="bold" />
+                        <SignOutIcon weight="bold" />
                         Log out
-                      </button>
+                      </Button>
                     ) : (
                       // Same one-CTA reasoning as the desktop bar: sign-in,
-                      // which links to sign-up for anyone who needs it. Styled
-                      // as the hero's primary pill.
-                      <Link
-                        href="/sign-in"
-                        onClick={closeSheet}
-                        className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-transform duration-100 ease-out active:scale-[0.97]"
-                        style={{
-                          backgroundColor: "var(--brand-ink)",
-                          color: "var(--brand-white)",
-                        }}
-                      >
-                        Get started
-                        <ArrowRightIcon
-                          size={16}
-                          weight="bold"
-                          className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                          style={{ color: "var(--brand-lime)" }}
-                        />
-                      </Link>
+                      // which links to sign-up for anyone who needs it.
+                      <Button asChild variant="secondary" size="lg" className="w-full">
+                        <Link href="/sign-in" onClick={closeSheet}>
+                          Get started
+                        </Link>
+                      </Button>
                     )}
                   </div>
                 )}

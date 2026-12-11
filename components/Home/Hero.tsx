@@ -1,11 +1,12 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import Aurora from "@/components/Aurora";
 import { SPRING } from "./motion";
 import { MaskedWords } from "./reveal";
+import { HeroCta } from "./HeroCta";
 
 /**
  * Apple-style hero: one claim (left-aligned below lg, centred above), one line under it, two pill actions,
@@ -111,33 +112,12 @@ export const Hero = () => {
             {...enter(reduce, AFTER_HEADLINE + 0.12)}
             className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center lg:justify-center"
           >
-            <Link
-              href="/sign-up"
-              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-transform duration-100 ease-out active:scale-[0.97] sm:w-auto"
-              style={{
-                backgroundColor: "var(--brand-ink)",
-                color: "var(--brand-white)",
-              }}
-            >
+            <HeroCta href="/sign-up" className="w-full sm:w-auto">
               Start cooking free
-              <ArrowRightIcon
-                size={16}
-                weight="bold"
-                className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                style={{ color: "var(--brand-lime)" }}
-              />
-            </Link>
-            <Link
-              href="/apply-chef"
-              className="inline-flex h-12 w-full items-center justify-center rounded-full px-7 text-[15px] font-semibold bg-white/80 transition-[transform,background-color] duration-100 ease-out hover:bg-white active:scale-[0.97] sm:w-auto"
-              style={{
-                color: "var(--brand-ink)",
-                border:
-                  "1px solid color-mix(in oklab, var(--brand-forest) 16%, transparent)",
-              }}
-            >
-              Sell your cookbook
-            </Link>
+            </HeroCta>
+            <Button asChild variant="outline" size="xl" className="w-full sm:w-auto">
+              <Link href="/apply-chef">Sell your cookbook</Link>
+            </Button>
           </motion.div>
         </div>
       </div>
