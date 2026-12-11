@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -94,18 +95,10 @@ function RejectDialog({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button
-          type="button"
-          className="focus-ring flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97]"
-          style={{
-            border: "1px solid var(--cs-danger-edge)",
-            backgroundColor: "var(--cs-danger-bg)",
-            color: "var(--cs-danger-fg)",
-          }}
-        >
+        <Button variant="outline" size="sm" className="text-(--cs-danger-fg)">
           <XCircleIcon size={16} weight="fill" />
           Reject
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
@@ -133,8 +126,7 @@ function RejectDialog({
           <AlertDialogAction
             disabled={!note.trim() || isPending}
             onClick={() => onReject(note.trim())}
-            className="text-white hover:opacity-90"
-            style={{ backgroundColor: "var(--cv-critical)" }}
+            variant="destructive"
           >
             {isPending ? "Rejecting…" : "Confirm Rejection"}
           </AlertDialogAction>
@@ -216,15 +208,10 @@ export default function AdminChefApplicationDetailPage() {
               onReject={handleReject}
               isPending={rejectMutation.isPending}
             />
-            <button
-              type="button"
-              disabled={approveMutation.isPending}
-              onClick={handleApprove}
-              className="focus-ring flex items-center gap-2 rounded-xl bg-green-600 hover:bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-60"
-            >
-              <CheckCircleIcon size={16} weight="fill" />
+            <Button size="sm" loading={approveMutation.isPending} onClick={handleApprove}>
+              {!approveMutation.isPending && <CheckCircleIcon size={16} weight="fill" />}
               {approveMutation.isPending ? "Approving…" : "Approve"}
-            </button>
+            </Button>
           </div>
         )}
       </Reveal>
@@ -420,15 +407,10 @@ export default function AdminChefApplicationDetailPage() {
             onReject={handleReject}
             isPending={rejectMutation.isPending}
           />
-          <button
-            type="button"
-            disabled={approveMutation.isPending}
-            onClick={handleApprove}
-            className="focus-ring flex items-center gap-2 rounded-xl bg-green-600 hover:bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-60"
-          >
-            <CheckCircleIcon size={16} weight="fill" />
+          <Button size="sm" loading={approveMutation.isPending} onClick={handleApprove}>
+            {!approveMutation.isPending && <CheckCircleIcon size={16} weight="fill" />}
             {approveMutation.isPending ? "Approving…" : "Approve as Chef"}
-          </button>
+          </Button>
         </motion.div>
       )}
     </div>

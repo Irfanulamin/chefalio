@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ShieldSlashIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -45,23 +46,12 @@ export default function UnauthorizedPage() {
         </div>
 
         <div className="flex flex-col gap-3 w-full">
-          <Link
-            href="/sign-in"
-            className="block w-full text-center py-3 px-6 rounded-xl text-sm font-semibold transition-colors duration-150"
-            style={{ backgroundColor: "var(--cs-accent)", color: "#111110" }}
-          >
-            Sign in to continue
-          </Link>
-          <Link
-            href="/"
-            className="block w-full text-center py-2.5 px-6 rounded-xl text-sm transition-colors duration-150"
-            style={{
-              border: "1px solid var(--cs-border-default)",
-              color: "var(--cs-text-secondary)",
-            }}
-          >
-            Go to home
-          </Link>
+          <Button asChild className="w-full">
+            <Link href="/sign-in">Sign in to continue</Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/">Go to home</Link>
+          </Button>
         </div>
       </div>
     </div>

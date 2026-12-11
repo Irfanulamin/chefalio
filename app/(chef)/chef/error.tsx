@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -36,20 +37,12 @@ export default function ChefError({
         )}
 
         <div className="flex flex-col gap-2.5 w-full">
-          <button
-            onClick={reset}
-            className="w-full py-2.5 px-6 rounded-xl text-sm font-semibold transition-colors duration-150"
-            style={{ backgroundColor: "var(--cs-accent)", color: "#111110" }}
-          >
+          <Button onClick={reset} className="w-full">
             Try again
-          </button>
-          <Link
-            href="/chef/dashboard"
-            className="w-full py-2.5 px-6 rounded-xl text-sm text-center transition-colors duration-150"
-            style={{ border: "1px solid var(--cs-border-default)", color: "var(--cs-text-secondary)" }}
-          >
-            Back to dashboard
-          </Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/chef/dashboard">Back to dashboard</Link>
+          </Button>
         </div>
       </div>
     </div>

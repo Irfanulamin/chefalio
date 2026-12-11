@@ -139,12 +139,12 @@ export default function ChefCookbooksPage() {
           title="My cookbooks"
           description={`${cookbooks.length} cookbook${cookbooks.length !== 1 ? "s" : ""} published`}
           action={
-            <Link href="/chef/cookbooks/create">
-              <Button size="sm" className="gap-1.5 h-8 text-xs rounded-lg">
+            <Button asChild size="sm">
+              <Link href="/chef/cookbooks/create">
                 <PlusIcon size={13} weight="bold" />
                 New cookbook
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           }
         />
 
@@ -160,12 +160,12 @@ export default function ChefCookbooksPage() {
           emptyMessage={search ? "No cookbooks found" : "No cookbooks yet"}
           emptyAction={
             !search ? (
-              <Link href="/chef/cookbooks/create">
-                <Button size="sm" className="rounded-lg gap-1.5 h-8 text-xs mt-1">
+              <Button asChild size="sm" className="mt-1">
+                <Link href="/chef/cookbooks/create">
                   <PlusIcon size={13} weight="bold" />
                   Create cookbook
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : undefined
           }
           onSearchChange={setSearch}

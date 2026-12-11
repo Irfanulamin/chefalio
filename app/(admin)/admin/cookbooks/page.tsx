@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button";
 import { useState, useMemo, useCallback } from "react"
 import { useAdminCookbooksTable } from "@/hooks/swr/use-admin-cookbooks-table"
 import {
@@ -236,24 +237,22 @@ export default function AdminCookbooksPage() {
                     {DISCOUNT_PRESETS.map((p) => {
                       const active = parseInt(editForm.discount, 10) === p.value
                       return (
-                        <button
+                        <Button
                           key={p.value}
                           type="button"
+                          variant={active ? "secondary" : "outline"}
+                          size="xs"
+                          aria-pressed={active}
+                          className="flex-1"
                           onClick={() =>
                             setEditForm((f) => ({
                               ...f,
                               discount: String(p.value),
                             }))
                           }
-                          className="focus-ring flex-1 py-1.5 text-xs rounded-lg transition-[background-color,color,transform] duration-150 active:scale-[0.97] hover:text-foreground"
-                          style={
-                            active
-                              ? { border: "1px solid var(--primary)", backgroundColor: "var(--cs-accent-muted)", color: "var(--cs-accent-text)", fontWeight: 500 }
-                              : { border: "1px solid var(--cs-border-default)", color: "var(--cs-text-secondary)" }
-                          }
                         >
                           {p.label}
-                        </button>
+                        </Button>
                       )
                     })}
                   </div>
@@ -272,21 +271,12 @@ export default function AdminCookbooksPage() {
                   />
                 </div>
                 <DialogFooter>
-                  <button
-                    type="button"
-                    onClick={() => setEditTarget(null)}
-                    className="focus-ring px-4 py-2 text-sm rounded-lg transition-colors hover:text-foreground"
-                    style={{ border: "1px solid var(--cs-border-default)", color: "var(--cs-text-secondary)" }}
-                  >
+                  <Button type="button" variant="outline" size="sm" onClick={() => setEditTarget(null)}>
                     Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={updateCookbook.isPending}
-                    className="focus-ring px-4 py-2 text-sm rounded-lg bg-primary text-black font-medium hover:bg-primary/90 active:scale-[0.97] disabled:opacity-50 transition-[background-color,transform] duration-150"
-                  >
+                  </Button>
+                  <Button type="submit" size="sm" loading={updateCookbook.isPending}>
                     {updateCookbook.isPending ? "Saving…" : "Save"}
-                  </button>
+                  </Button>
                 </DialogFooter>
               </form>
             )}
@@ -309,32 +299,27 @@ export default function AdminCookbooksPage() {
             {DISCOUNT_PRESETS.map((p) => {
               const active = pendingGlobalDiscount === p.value
               return (
-                <button
+                <Button
                   key={p.value}
+                  variant={active ? "secondary" : "outline"}
+                  size="xs"
+                  aria-pressed={active}
                   onClick={() => setPendingGlobalDiscount(p.value)}
-                  className="focus-ring px-3 py-1.5 text-xs rounded-lg transition-[background-color,color,transform] duration-150 active:scale-[0.97] hover:text-foreground"
-                  style={
-                    active
-                      ? { border: "1px solid var(--primary)", backgroundColor: "var(--cs-accent-muted)", color: "var(--cs-accent-text)", fontWeight: 500 }
-                      : { border: "1px solid var(--cs-border-default)", color: "var(--cs-text-secondary)" }
-                  }
                 >
                   {p.label}
-                </button>
+                </Button>
               )
             })}
           </div>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button
-                disabled={
-                  pendingGlobalDiscount === null ||
-                  applyGlobalDiscount.isPending
-                }
-                className="focus-ring px-3 py-1.5 text-xs rounded-lg bg-primary text-black font-medium hover:bg-primary/90 active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed transition-[background-color,transform] duration-150 shrink-0"
+              <Button
+                size="xs"
+                disabled={pendingGlobalDiscount === null}
+                loading={applyGlobalDiscount.isPending}
               >
                 {applyGlobalDiscount.isPending ? "Applying…" : "Apply"}
-              </button>
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -351,10 +336,7 @@ export default function AdminCookbooksPage() {
                 >
                   Cancel
                 </AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleGlobalDiscount}
-                  className="bg-primary text-black hover:bg-primary/90 border-0"
-                >
+                <AlertDialogAction onClick={handleGlobalDiscount}>
                   Confirm
                 </AlertDialogAction>
               </AlertDialogFooter>

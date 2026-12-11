@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useInfiniteCookbooks } from "@/hooks/useCookbook";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CookbookCard } from "@/components/common/CookbookCard";
@@ -105,14 +106,10 @@ export default function CookbooksPage() {
               className="w-full sm:w-56"
             />
             {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={() => updateParams({ search: null, author: null })}
-                className="ui-chip focus-ring"
-              >
+              <Button type="button" variant="outline" size="xs" onClick={() => updateParams({ search: null, author: null })}>
                 <XIcon size={13} aria-hidden />
                 Clear all
-              </button>
+              </Button>
             )}
           </search>
 

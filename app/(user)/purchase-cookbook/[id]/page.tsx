@@ -206,11 +206,7 @@ export default function PurchaseCookbookPage({
             </FieldGroup>
 
             <div className="flex justify-end">
-              <Button
-                type="submit"
-                className="w-full rounded-lg py-5 lg:w-auto"
-                disabled={isPaying}
-              >
+              <Button type="submit" size="lg" className="w-full lg:w-auto" loading={isPaying}>
                 {isPaying ? "Redirecting…" : `Pay ${price.current}`}
               </Button>
             </div>

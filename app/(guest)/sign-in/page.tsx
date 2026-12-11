@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import AuthLayout from "@/components/common/AuthLayout";
 import {
   AuthDivider,
@@ -10,7 +11,7 @@ import {
 } from "@/components/common/AuthBits";
 import { AuthField } from "@/components/common/AuthField";
 import { OAuthButtons } from "@/components/common/OAuthButtons";
-import { DemoRoles } from "@/components/common/AuthStage";
+import { DemoRoles, DEMO_ROLE_ICONS } from "@/components/common/AuthStage";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -202,20 +203,19 @@ function LoginForm() {
                 A new verification link has been sent if the account exists.
               </p>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="xs"
+                className="mt-2"
                 onClick={handleResendFromLogin}
-                disabled={isResendingVerification}
-                className="mt-2 inline-flex cursor-pointer items-center gap-1.5 font-semibold underline underline-offset-2 disabled:opacity-60"
+                loading={isResendingVerification}
               >
-                <ArrowClockwiseIcon
-                  size={13}
-                  className={isResendingVerification ? "animate-spin" : ""}
-                />
+                {!isResendingVerification && <ArrowClockwiseIcon size={13} />}
                 {isResendingVerification
                   ? "Sending…"
                   : "Resend verification email"}
-              </button>
+              </Button>
             )}
           </AuthNotice>
         )}
@@ -264,6 +264,7 @@ function LoginForm() {
               key={account.role}
               onClick={() => handleDemoLogin(account.role)}
               disabled={demoRole !== null}
+              icon={DEMO_ROLE_ICONS[account.role]}
             >
               {demoRole === account.role
                 ? "Signing in…"

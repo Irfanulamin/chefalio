@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { use, useState } from "react";
 import {
   useSingleRecipe,
@@ -151,29 +152,20 @@ function ActionButton({
   children: React.ReactNode;
   activeStyle: React.CSSProperties;
 }) {
-  const reduce = useReducedMotion();
-
+  /* Selected is the black key; only the glyph colour comes from
+     `activeStyle`, so love can stay red on it. */
   return (
-    <motion.button
+    <Button
       type="button"
+      variant={active ? "secondary" : "outline"}
+      size="sm"
       onClick={onClick}
       aria-pressed={active}
       aria-label={label}
-      whileTap={reduce ? undefined : { scale: 0.96 }}
-      transition={SPRING.snappy}
-      className="focus-ring flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150"
-      style={
-        active
-          ? activeStyle
-          : {
-              backgroundColor: "var(--cs-surface-2)",
-              color: "var(--cs-text-secondary)",
-              border: "1px solid var(--cs-border-default)",
-            }
-      }
+      style={active ? { color: activeStyle.color } : undefined}
     >
       {children}
-    </motion.button>
+    </Button>
   );
 }
 
@@ -244,23 +236,14 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
                 <h1 className="ui-title" style={{ color: "var(--cs-text-primary)" }}>
                   {recipe.title}
                 </h1>
-                <motion.button
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
                   onClick={handleShare}
                   aria-label={copied ? "Link copied" : "Share this recipe"}
-                  whileTap={reduce ? undefined : { scale: 0.94 }}
-                  transition={SPRING.snappy}
-                  className="focus-ring mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-150"
-                  style={{
-                    backgroundColor: copied
-                      ? "var(--cs-success-bg)"
-                      : "var(--cs-surface-2)",
-                    border: `1px solid ${
-                      copied ? "var(--cs-success-edge)" : "var(--cs-border-subtle)"
-                    }`,
-                    color: copied
-                      ? "var(--cs-success-fg)"
-                      : "var(--cs-text-secondary)",
-                  }}
+                  className="mt-0.5 shrink-0"
+                  style={copied ? { color: "var(--cs-success-fg)" } : undefined}
                 >
                   <motion.span
                     key={copied ? "copied" : "share"}
@@ -270,7 +253,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
                   >
                     {copied ? <CheckIcon size={15} weight="bold" /> : <ShareIcon size={15} />}
                   </motion.span>
-                </motion.button>
+                </Button>
               </div>
               <p className="ui-body" style={{ color: "var(--cs-text-secondary)" }}>
                 {recipe.description}

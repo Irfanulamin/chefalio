@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button";
 import { type ColumnDef } from "@tanstack/react-table"
 import Image from "next/image"
 import { SortableHeader } from "@/components/ui/data-table"
@@ -108,15 +109,14 @@ export function createCookbookColumns({
       size: 52,
       header: () => null,
       cell: ({ row }) => (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
           aria-label={`Edit ${row.original.title}`}
           onClick={() => onEdit(row.original)}
-          className="focus-ring h-8 w-8 flex items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 active:scale-90 hover:!text-[var(--cs-accent-text)] hover:!bg-[var(--cs-accent-muted)]"
-          style={{ color: "var(--cs-text-tertiary)" }}
         >
           <PencilSimpleIcon size={15} />
-        </button>
+        </Button>
       ),
     },
     {
@@ -124,15 +124,15 @@ export function createCookbookColumns({
       size: 52,
       header: () => null,
       cell: ({ row }) => (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
           aria-label={`Delete ${row.original.title}`}
           onClick={() => onDelete(row.original)}
-          className="focus-ring h-8 w-8 flex items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 active:scale-90 hover:!text-[var(--cs-danger-fg)] hover:!bg-[var(--cs-danger-bg)]"
-          style={{ color: "var(--cs-text-tertiary)" }}
+          className="text-(--cs-danger-fg)"
         >
           <TrashIcon size={15} />
-        </button>
+        </Button>
       ),
     },
   ]

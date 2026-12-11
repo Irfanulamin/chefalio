@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { UsersIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -20,13 +21,9 @@ export default function ChefsNotFound() {
         <p className="text-sm mb-6" style={{ color: "var(--cs-text-secondary)" }}>
           This chef profile doesn&apos;t exist or may have been removed.
         </p>
-        <Link
-          href="/chefs"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150"
-          style={{ backgroundColor: "var(--cs-accent)", color: "#111110" }}
-        >
-          Browse chefs
-        </Link>
+        <Button asChild>
+            <Link href="/chefs">Browse chefs</Link>
+          </Button>
       </div>
     </div>
   );

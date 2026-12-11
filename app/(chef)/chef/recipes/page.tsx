@@ -156,12 +156,12 @@ export default function ChefRecipesPage() {
           title="My recipes"
           description={`${recipes.length} recipe${recipes.length !== 1 ? "s" : ""} published`}
           action={
-            <Link href="/chef/recipes/create">
-              <Button size="sm" className="gap-1.5 h-8 text-xs rounded-lg">
+            <Button asChild size="sm">
+              <Link href="/chef/recipes/create">
                 <PlusIcon size={13} weight="bold" />
                 New recipe
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           }
         />
 
@@ -184,12 +184,12 @@ export default function ChefRecipesPage() {
           }
           emptyAction={
             !search && !filterValues.difficulty ? (
-              <Link href="/chef/recipes/create">
-                <Button size="sm" className="rounded-lg gap-1.5 h-8 text-xs mt-1">
+              <Button asChild size="sm" className="mt-1">
+                <Link href="/chef/recipes/create">
                   <PlusIcon size={13} weight="bold" />
                   Create recipe
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : undefined
           }
           onSearchChange={setSearch}

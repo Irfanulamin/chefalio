@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button";
 import { useState, useMemo, useCallback } from "react"
 import { useAdminUsersTable } from "@/hooks/swr/use-admin-users-table"
 import {
@@ -187,13 +188,10 @@ export default function AdminUsersPage() {
           icon={UsersIcon}
           iconTone="info"
           action={
-            <button
-              onClick={() => setCreateOpen(true)}
-              className="focus-ring flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-black hover:bg-primary/90 active:scale-[0.97] transition-[background-color,transform] duration-150 shrink-0"
-            >
-              <PlusIcon size={13} weight="bold" />
-              Create User
-            </button>
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <PlusIcon weight="bold" />
+              Create user
+            </Button>
           }
         />
 
@@ -301,15 +299,18 @@ export default function AdminUsersPage() {
                     className="w-full pl-8 pr-10 py-2 text-sm rounded-lg text-foreground placeholder:text-(--cs-text-tertiary) outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                     style={{ border: "1px solid var(--cs-border-default)", backgroundColor: "var(--cs-surface-1)" }}
                   />
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     tabIndex={-1}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="focus-ring absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors p-0.5 hover:text-foreground"
+                    className="absolute right-1 top-1/2 size-7 -translate-y-1/2"
                     style={{ color: "var(--cs-text-tertiary)" }}
                   >
                     {showPassword ? <EyeSlashIcon size={15} /> : <EyeIcon size={15} />}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -351,51 +352,30 @@ export default function AdminUsersPage() {
                     }
                     const t = toneVars[tone]
                     return (
-                      <button
+                      <Button
                         key={value}
                         type="button"
+                        variant={isActive ? "secondary" : "outline"}
+                        aria-pressed={isActive}
                         onClick={() => setForm((f) => ({ ...f, role: value }))}
-                        className="focus-ring flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 text-center transition-[transform,background-color,border-color] duration-150 cursor-pointer active:scale-[0.97]"
-                        style={
-                          isActive
-                            ? { borderColor: t.border, backgroundColor: t.bg }
-                            : { borderColor: "var(--cs-border-subtle)" }
-                        }
+                        className="h-auto flex-col gap-1 whitespace-normal rounded-2xl px-2 py-3 text-center"
                       >
-                        <Icon
-                          size={18}
-                          weight={isActive ? "fill" : "regular"}
-                          style={{ color: isActive ? t.fg : "var(--cs-text-tertiary)" }}
-                        />
-                        <span
-                          className="text-xs font-semibold leading-tight"
-                          style={{ color: isActive ? "var(--cs-text-primary)" : "var(--cs-text-secondary)" }}
-                        >
-                          {label}
-                        </span>
-                        <span className="text-[10px] leading-tight" style={{ color: "var(--cs-text-tertiary)" }}>{desc}</span>
-                      </button>
+                        <Icon size={18} weight={isActive ? "fill" : "regular"} />
+                        <span className="text-xs font-semibold leading-tight">{label}</span>
+                        <span className="text-[10px] font-normal leading-tight opacity-70">{desc}</span>
+                      </Button>
                     )
                   })}
                 </div>
               </div>
 
               <DialogFooter>
-                <button
-                  type="button"
-                  onClick={closeCreateModal}
-                  className="focus-ring px-4 py-2 text-sm rounded-lg transition-[color,border-color] duration-150 hover:text-foreground"
-                  style={{ border: "1px solid var(--cs-border-default)", color: "var(--cs-text-secondary)" }}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={closeCreateModal}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createUser.isPending}
-                  className="focus-ring px-4 py-2 text-sm rounded-lg bg-primary text-black font-medium hover:bg-primary/90 active:scale-[0.97] disabled:opacity-50 transition-[background-color,transform] duration-150"
-                >
+                </Button>
+                <Button type="submit" size="sm" loading={createUser.isPending}>
                   {createUser.isPending ? "Creating…" : "Create user"}
-                </button>
+                </Button>
               </DialogFooter>
             </form>
           </DialogContent>

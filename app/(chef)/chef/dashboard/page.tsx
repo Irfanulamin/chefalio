@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useChefRecipeAnalytics, useChefDashboardEarnings } from "@/hooks/useChefs";
 import { useProfile } from "@/hooks/useAuth";
 import Link from "next/link";
@@ -522,26 +523,18 @@ export default function ChefDashboardPage() {
           description="Here's what's happening with your content."
           action={
             <div className="flex items-center gap-2">
-              <Link
-                href="/chef/recipes/create"
-                className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg transition-colors duration-150 hover:bg-[var(--cs-hover)] active:scale-[0.98]"
-                style={{
-                  border: "1px solid var(--cs-border-default)",
-                  backgroundColor: "var(--cs-surface-2)",
-                  color: "var(--cs-text-primary)",
-                }}
-              >
-                <PlusIcon size={12} weight="bold" />
-                New recipe
-              </Link>
-              <Link
-                href="/chef/cookbooks/create"
-                className="inline-flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded-lg transition-transform duration-150 active:scale-[0.98]"
-                style={{ backgroundColor: "var(--cs-accent)", color: "#111110" }}
-              >
-                <PlusIcon size={12} weight="bold" />
-                New cookbook
-              </Link>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/chef/recipes/create">
+                  <PlusIcon size={12} weight="bold" />
+                  New recipe
+                </Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/chef/cookbooks/create">
+                  <PlusIcon size={12} weight="bold" />
+                  New cookbook
+                </Link>
+              </Button>
             </div>
           }
         />

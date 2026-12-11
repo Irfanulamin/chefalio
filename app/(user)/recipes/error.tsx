@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr";
 
@@ -39,24 +40,12 @@ export default function RecipesError({
           </p>
         )}
         <div className="flex items-center gap-3">
-          <button
-            onClick={reset}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150"
-            style={{ backgroundColor: "var(--cs-accent)", color: "#111110" }}
-          >
+          <Button onClick={reset}>
             Try again
-          </button>
-          <Link
-            href="/recipes"
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150"
-            style={{
-              backgroundColor: "var(--cs-surface-2)",
-              color: "var(--cs-text-secondary)",
-              border: "1px solid var(--cs-border-default)",
-            }}
-          >
-            Back to recipes
-          </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/recipes">Back to recipes</Link>
+          </Button>
         </div>
       </div>
     </div>

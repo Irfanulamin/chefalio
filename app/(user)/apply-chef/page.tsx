@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useCallback, useEffect, useId, useMemo } from "react";
 import { useDropzone } from "react-dropzone";
 import Image from "next/image";
@@ -146,18 +147,19 @@ function KycDropzone({
                 Click to replace
               </span>
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon-xs"
               onClick={(e) => {
                 e.stopPropagation();
                 onChange(null);
               }}
               aria-label="Remove uploaded document"
-              className="material-thick focus-ring absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full"
-              style={{ color: "var(--cs-text-primary)" }}
+              className="absolute right-2 top-2 z-10 size-7"
             >
               <XIcon size={12} weight="bold" />
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -244,33 +246,25 @@ function AchievementInput({
           }}
           maxLength={80}
         />
-        <button
-          type="button"
-          onClick={add}
-          aria-label="Add achievement"
-          className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors"
-          style={{
-            backgroundColor: "var(--cs-accent-muted)",
-            color: "var(--cs-accent-text)",
-          }}
-        >
+        <Button type="button" variant="outline" size="icon-sm" onClick={add} aria-label="Add achievement">
           <PlusIcon size={16} weight="bold" />
-        </button>
+        </Button>
       </div>
 
       {achievements.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {achievements.map((a) => (
-            <li key={a} className="ui-chip" data-active="true">
-              {a}
-              <button
+            <li key={a}>
+              <Button
                 type="button"
+                variant="secondary"
+                size="xs"
                 onClick={() => onChange(achievements.filter((x) => x !== a))}
                 aria-label={`Remove ${a}`}
-                className="focus-ring ml-0.5 rounded-full"
               >
+                {a}
                 <XIcon size={11} weight="bold" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -604,18 +598,10 @@ export default function ApplyChefPage() {
               icon={<XCircleIcon size={30} weight="fill" />}
               title="Not approved this time"
               footer={
-                <button
-                  type="button"
-                  onClick={startResubmit}
-                  className="focus-ring mt-2 flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
-                  style={{
-                    backgroundColor: "var(--primary)",
-                    color: "var(--primary-foreground)",
-                  }}
-                >
+                <Button type="button" className="mt-2" onClick={startResubmit}>
                   <PaperPlaneTiltIcon size={16} weight="bold" />
                   Edit and resubmit
-                </button>
+                </Button>
               }
             >
               <span className="block">
@@ -777,32 +763,20 @@ export default function ApplyChefPage() {
                         (type) => {
                           const selected = form.kycType === type;
                           return (
-                            <button
+                            <Button
                               key={type}
                               type="button"
+                              variant={selected ? "secondary" : "outline"}
                               onClick={() => set("kycType", type)}
                               aria-pressed={selected}
-                              className="focus-ring flex aspect-square flex-col items-center justify-center gap-2 rounded-xl p-3 text-center text-xs font-medium transition-colors duration-150"
-                              style={{
-                                border: `1px solid ${
-                                  selected
-                                    ? "color-mix(in oklab, var(--primary) 55%, transparent)"
-                                    : "var(--cs-border-subtle)"
-                                }`,
-                                backgroundColor: selected
-                                  ? "var(--cs-accent-muted)"
-                                  : "var(--cs-surface-1)",
-                                color: selected
-                                  ? "var(--cs-accent-text)"
-                                  : "var(--cs-text-secondary)",
-                              }}
+                              className="aspect-square h-auto flex-col gap-2 whitespace-normal rounded-2xl p-3 text-center text-xs"
                             >
                               <IdentificationCardIcon
                                 size={24}
                                 weight={selected ? "fill" : "regular"}
                               />
                               {KYC_LABELS[type]}
-                            </button>
+                            </Button>
                           );
                         },
                       )}
@@ -933,27 +907,16 @@ export default function ApplyChefPage() {
                 className="flex items-center justify-end pt-6"
                 style={{ borderTop: "1px solid var(--cs-border-subtle)" }}
               >
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="focus-ring flex items-center gap-1.5 rounded-xl px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{
-                    backgroundColor: "var(--primary)",
-                    color: "var(--primary-foreground)",
-                  }}
-                >
+                <Button type="submit" loading={isPending}>
                   {isPending ? (
-                    <>
-                      <CircleNotchIcon size={15} className="animate-spin" />
-                      Submitting…
-                    </>
+                    "Submitting…"
                   ) : (
                     <>
                       <PaperPlaneTiltIcon size={15} weight="bold" />
                       {isResubmit ? "Resubmit" : "Submit application"}
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </form>
           )}
