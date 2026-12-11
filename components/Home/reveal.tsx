@@ -8,7 +8,7 @@ import { EASE_ARRAY, SPRING } from "@/lib/motion";
  * The landing page's one entrance vocabulary, so every section arrives the
  * same way the hero does:
  *
- * - `MaskedWords`: a heading rises word by word out of a mask.
+ * - `MaskedWords`: a heading rises word by word out of a soft blur.
  * - `Reveal`: a block fades and rises a little into place.
  *
  * The hero plays on load (`trigger="mount"`); every other section plays
@@ -67,24 +67,31 @@ export function MaskedWords({
     >
       {words.map((word, i) => (
         <span key={i} aria-hidden>
-          {/* The mask. Padding then a matching negative margin keep
-              descenders inside it at tight line heights. */}
-          <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
-            <motion.span
-              className="inline-block"
-              variants={{
-                hidden: reduce ? { opacity: 0 } : { y: "110%" },
-                shown: reduce ? { opacity: 1 } : { y: "0%" },
-              }}
-              transition={
-                reduce
-                  ? { duration: 0.2 }
-                  : { duration: 0.9, ease: EASE_ARRAY, delay: delay + i * stagger }
-              }
-            >
-              {word}
-            </motion.span>
-          </span>
+          {/* No clipping mask: a hard mask edge cuts letters mid-move and
+              reads as jagged. Each word fades and rises a little out of a
+              soft blur instead, and the filter is dropped entirely once it
+              lands, so the resting text is plain crisp text. */}
+          <motion.span
+            className="inline-block"
+            variants={{
+              hidden: reduce ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: "blur(8px)" },
+              shown: reduce
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } },
+            }}
+            transition={
+              reduce
+                ? { duration: 0.2 }
+                : {
+                    duration: 0.8,
+                    ease: EASE_ARRAY,
+                    delay: delay + i * stagger,
+                    filter: { duration: 0.55, ease: "easeOut", delay: delay + i * stagger },
+                  }
+            }
+          >
+            {word}
+          </motion.span>
           {i < words.length - 1 && " "}
         </span>
       ))}
