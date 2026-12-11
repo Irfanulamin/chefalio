@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { CornerWave } from "./CornerWave";
 import { CONTAINER, H2, HEAD_GAP, SECTION_Y } from "./section";
 import { MaskedWords, Reveal } from "./reveal";
@@ -34,7 +33,7 @@ export function PickYourSide() {
             <Reveal key={who} delay={0.15 + i * 0.08} className="flex">
             <Link
               href={cta.href}
-              className="group relative isolate flex w-full min-h-[260px] flex-col overflow-hidden rounded-[28px] p-7 transition-transform duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.99] md:p-8"
+              className="group relative isolate flex w-full min-h-[260px] flex-col overflow-hidden rounded-[28px] p-7 md:p-8"
               style={{ backgroundColor: "var(--brand-white)", border: "1px solid var(--cs-border-subtle)" }}
             >
               <CornerWave seed={i} />
@@ -49,9 +48,10 @@ export function PickYourSide() {
                 {line}
               </p>
 
-              <span className="persona-cta relative mt-auto inline-flex items-center gap-2 pt-8 text-[15px] font-medium" style={{ color: "var(--brand-forest)" }}>
-                <span className="persona-cta-label">{cta.label}</span>
-                <ArrowRightIcon size={15} aria-hidden className="persona-cta-arrow" />
+              {/* The action: forest text. On hover an underline in the same
+                  colour draws in left to right, set well below the text. */}
+              <span className="relative mt-auto pt-8 text-[15px] font-semibold" style={{ color: "var(--brand-forest)" }}>
+                <span className="persona-cta">{cta.label}</span>
               </span>
 
             </Link>
@@ -61,30 +61,26 @@ export function PickYourSide() {
       </div>
 
       <style>{`
-        /* Link hover: the underline draws in from the left and wipes out to
-           the right (scaleX on a pseudo-element, origin flipped per state);
-           the arrow slides on the same curve. Regular weight, no bold. */
-        .persona-cta-label { position: relative; }
-        .persona-cta-label::after {
+        .persona-cta { position: relative; }
+        .persona-cta::after {
           content: "";
           position: absolute;
-          left: 0; right: 0; bottom: -3px;
-          height: 1px;
+          left: 0; right: 0;
+          bottom: -6px; /* clear gap under the text, not hugging it */
+          height: 1.5px;
+          border-radius: 1px;
           background: currentColor;
           transform: scaleX(0);
           transform-origin: right center;
           transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
         }
-        .group:hover .persona-cta-label::after,
-        .group:focus-visible .persona-cta-label::after {
+        .group:hover .persona-cta::after,
+        .group:focus-visible .persona-cta::after {
           transform: scaleX(1);
           transform-origin: left center;
         }
-        .persona-cta-arrow { transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1); }
-        .group:hover .persona-cta-arrow,
-        .group:focus-visible .persona-cta-arrow { transform: translateX(4px); }
         @media (prefers-reduced-motion: reduce) {
-          .persona-cta-label::after, .persona-cta-arrow { transition: none; }
+          .persona-cta::after { transition: none; }
         }
       `}</style>
     </section>

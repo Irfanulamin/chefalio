@@ -1,247 +1,261 @@
-import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { CheckIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { CONTAINER, H2, HEAD_GAP, SECTION_Y } from "./section";
-import { MaskedWords, Reveal } from "./reveal";
+import { MaskedWords } from "./reveal";
+import { RiseCard } from "./RiseCard";
+import { DISHES, cld } from "./imagery";
 
 /**
- * How it works: three steps, each with a tiny live slice of the product
- * instead of an icon. Find it types a search, Cook it ticks off
- * ingredients, Sell it splits a sale 80/20. Pure CSS loops (transform,
- * opacity, clip) on small elements, so they cost next to nothing; with
- * reduced motion each one rests on its finished state.
+ * How it works, from the chef's side, matching the hero ("Run your kitchen
+ * like a business"): publish a recipe, sell a cookbook, grow an audience.
+ *
+ * Same card language as the hero's analytics cards: white, 28px radius,
+ * a light contact shadow, one small product slice each. When the section
+ * scrolls in, the cards arrive once, left to right, each tilting up out of
+ * a soft blur; a card's slice plays once after the card has landed.
+ * Nothing loops. Reduced motion shows every card finished and still.
  */
 
+const INK = "var(--cs-text-primary)";
+const INK2 = "var(--cs-text-secondary)";
+const INK3 = "var(--cs-text-tertiary)";
+const LINE = "1px solid var(--cs-border-subtle)";
+
+const CARD_GAP = 0.25;
+const SLICE_AFTER = 0.6; // a slice starts once its card has settled
+
+const dish = (name: string) => DISHES.find((d) => d.name === name)!;
+
+/* ── Shared ─────────────────────────────────────────────────────── */
+
+function CountUp({ to, play, delay }: { to: number; play: boolean; delay: number }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (reduce || !play) return;
+    const c = animate(0, to, { duration: 1.1, delay, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) });
+    return () => c.stop();
+  }, [to, play, delay, reduce]);
+  return <>{(reduce ? to : n).toLocaleString("en-US")}</>;
+}
+
+/** A curve through the points (Catmull-Rom as cubic Béziers), no corners. */
+function smooth(pts: readonly (readonly [number, number])[]) {
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = pts[k - 1] ?? pts[k];
+    const p1 = pts[k];
+    const p2 = pts[k + 1];
+    const p3 = pts[k + 2] ?? p2;
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d;
+}
+
+/* ── Slices ─────────────────────────────────────────────────────── */
+
+/** 1 · Publish it: a recipe in the studio editor, going live. */
+function PublishSlice({ play, delay }: { play: boolean; delay: number }) {
+  const reduce = useReducedMotion();
+  const d = dish("Kabuli pulao");
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (reduce || !play) return;
+    const t = window.setTimeout(() => setLive(true), (delay + 0.9) * 1000);
+    return () => window.clearTimeout(t);
+  }, [play, delay, reduce]);
+  const on = reduce || live;
+
+  return (
+    <div className="w-full">
+      <div className="flex items-center gap-3">
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl">
+          <Image src={cld(d.id, { w: 140, h: 140 })} alt="" fill sizes="56px" className="object-cover" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[16px] font-semibold tracking-tight" style={{ color: INK }}>{d.name}</p>
+          <p className="text-[12px]" style={{ color: INK3 }}>6 steps · 9 ingredients</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {["Rice", "Lamb", "Advanced"].map((t, k) => (
+          <motion.span
+            key={t}
+            initial={reduce ? false : { opacity: 0, scale: 0.8 }}
+            animate={play ? { opacity: 1, scale: 1 } : undefined}
+            transition={{ type: "spring", bounce: 0.45, duration: 0.5, delay: delay + k * 0.08 }}
+            className="rounded-full px-2.5 py-1 text-[12px] font-medium"
+            style={{ background: "var(--brand-mist)", color: INK2, border: LINE }}
+          >
+            {t}
+          </motion.span>
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between rounded-2xl px-3 py-2.5" style={{ background: "var(--brand-mist)" }}>
+        <span className="text-[13px]" style={{ color: INK2 }}>{on ? "Live on your profile" : "Ready to publish"}</span>
+        <motion.span
+          layout
+          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold"
+          style={on ? { background: "var(--brand-lime)", color: "var(--brand-forest)" } : { background: "var(--brand-ink)", color: "var(--brand-white)" }}
+          transition={{ type: "spring", bounce: 0.4, duration: 0.5 }}
+        >
+          {on && <CheckIcon size={12} weight="bold" />}
+          {on ? "Published" : "Publish"}
+        </motion.span>
+      </div>
+    </div>
+  );
+}
+
+/** 2 · Sell it: recipes become a cookbook, and the first sale lands. */
+function SellSlice({ play, delay }: { play: boolean; delay: number }) {
+  const reduce = useReducedMotion();
+  const covers = ["Chicken karahi", "Lamb plov", "Kabuli pulao"].map(dish);
+  return (
+    <div className="w-full">
+      <div className="flex items-center gap-4">
+        <div className="relative h-[92px] w-[96px] shrink-0">
+          {covers.map((c, k) => (
+            <motion.span
+              key={c.id}
+              className="absolute top-0 h-[92px] w-[68px] overflow-hidden rounded-lg"
+              style={{ left: k * 14, zIndex: k, boxShadow: "0 8px 16px -8px rgb(17 17 16 / 0.45)" }}
+              initial={reduce ? false : { opacity: 0, x: -18, rotate: -8 }}
+              animate={play ? { opacity: 1, x: 0, rotate: (k - 1) * 4 } : undefined}
+              transition={{ type: "spring", bounce: 0.35, duration: 0.7, delay: delay + k * 0.1 }}
+            >
+              <Image src={cld(c.id, { w: 140, h: 190 })} alt="" fill sizes="68px" className="object-cover" />
+            </motion.span>
+          ))}
+        </div>
+        <div>
+          <p className="text-[16px] font-semibold tracking-tight" style={{ color: INK }}>Weeknight Curry</p>
+          <p className="text-[12px]" style={{ color: INK3 }}>12 recipes · cookbook</p>
+          <p className="mt-1.5 text-[20px] font-semibold tabular-nums tracking-tight" style={{ color: INK }}>$24</p>
+        </div>
+      </div>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 14, scale: 0.96 }}
+        animate={play ? { opacity: 1, y: 0, scale: 1 } : undefined}
+        transition={{ type: "spring", bounce: 0.4, duration: 0.6, delay: delay + 0.7 }}
+        className="mt-5 flex items-center gap-3 rounded-2xl px-3 py-2.5"
+        style={{ background: "var(--brand-ink)" }}
+      >
+        <span className="flex size-8 items-center justify-center rounded-full" style={{ background: "var(--brand-lime)", color: "var(--brand-forest)" }}>
+          <EnvelopeSimpleIcon size={15} weight="bold" />
+        </span>
+        <span className="text-[12.5px] leading-tight" style={{ color: "var(--brand-white)" }}>
+          <b className="font-semibold">New sale · $24.00</b>
+          <br />
+          <span style={{ color: "color-mix(in oklab, var(--brand-white) 60%, transparent)" }}>Sent to Priya&apos;s inbox</span>
+        </span>
+      </motion.div>
+    </div>
+  );
+}
+
+/** 3 · Grow it: followers climbing on a smooth line. */
+const GROWTH = [0.3, 0.34, 0.33, 0.42, 0.46, 0.5, 0.49, 0.6, 0.66, 0.72, 0.8, 0.92];
+
+function GrowSlice({ play, delay }: { play: boolean; delay: number }) {
+  const reduce = useReducedMotion();
+  const W = 300;
+  const H = 78;
+  const pts = GROWTH.map((v, k) => [(k / (GROWTH.length - 1)) * W, H - v * H] as const);
+  const line = smooth(pts);
+  return (
+    <div className="w-full">
+      <p className="text-[13px]" style={{ color: INK2 }}>Followers</p>
+      <div className="mt-0.5 flex items-center gap-2.5">
+        <p className="text-[30px] font-semibold leading-none tabular-nums tracking-[-0.03em]" style={{ color: INK }}>
+          <CountUp to={1284} play={play} delay={delay} />
+        </p>
+        <motion.span
+          initial={reduce ? false : { opacity: 0, scale: 0.5 }}
+          animate={play ? { opacity: 1, scale: 1 } : undefined}
+          transition={{ type: "spring", bounce: 0.5, duration: 0.5, delay: delay + 1 }}
+          className="rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums"
+          style={{ background: "var(--brand-sage)", color: "var(--brand-forest)" }}
+        >
+          +96
+        </motion.span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-4 block w-full overflow-visible" style={{ height: H }} aria-hidden>
+        <defs>
+          <linearGradient id="steps-grow" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#a7d129" stopOpacity="0.4" />
+            <stop offset="1" stopColor="#a7d129" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <motion.path
+          d={`${line} L${W},${H} L0,${H} Z`}
+          fill="url(#steps-grow)"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={play ? { opacity: 1 } : undefined}
+          transition={{ duration: 0.6, delay: delay + 0.5 }}
+        />
+        <motion.path
+          d={line}
+          fill="none"
+          stroke="#1b3a24"
+          strokeWidth="2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={play ? { pathLength: 1 } : undefined}
+          transition={{ duration: 0.9, delay, ease: [0.3, 0.7, 0.4, 1] }}
+        />
+      </svg>
+    </div>
+  );
+}
+
+/* ── Section ───────────────────────────────────────────────────── */
+
 const STEPS = [
-  { n: "01", title: "Find it.", line: "Search recipes by name, tag or chef. All free.", Demo: FindDemo },
-  { n: "02", title: "Cook it.", line: "Ingredients first, steps in order, zero backstory.", Demo: CookDemo },
-  { n: "03", title: "Sell it.", line: "Chefs bundle recipes into a printed cookbook and keep 80%.", Demo: SellDemo },
+  { title: "Publish it.", line: "Write a recipe once. It goes live on your profile, free for anyone to cook.", Slice: PublishSlice },
+  { title: "Sell it.", line: "Bundle your best recipes into a cookbook. Every sale lands in the buyer's inbox.", Slice: SellSlice },
+  { title: "Grow it.", line: "Followers, loves and sales in one studio, so you know what to cook next.", Slice: GrowSlice },
 ];
 
-/* ── Demos ─────────────────────────────────────────────────────────── */
-
-function FindDemo() {
+function StepCard({ i, play, step }: { i: number; play: boolean; step: (typeof STEPS)[number] }) {
+  const at = i * CARD_GAP;
+  const { Slice } = step;
   return (
-    <div className="w-full max-w-[280px]">
-      <div
-        className="flex h-11 items-center gap-2.5 rounded-full px-4"
-        style={{ background: "var(--brand-white)", border: "1px solid var(--cs-border-default)" }}
-      >
-        <MagnifyingGlassIcon size={16} style={{ color: "var(--cs-text-tertiary)" }} />
-        <span className="hiw-type text-[14px]" style={{ color: "var(--cs-text-primary)" }}>
-          creamy pad thai
-        </span>
+    <RiseCard play={play} delay={at}>
+      <div className="flex min-h-[188px] items-center">
+        <Slice play={play} delay={at + SLICE_AFTER} />
       </div>
-      <ul className="mt-2.5 space-y-1.5">
-        {["78%", "62%", "70%"].map((w, i) => (
-          <li
-            key={i}
-            className="hiw-result flex items-center gap-3 rounded-xl p-2"
-            style={{ background: "var(--brand-white)", ["--i" as string]: i }}
-          >
-            <span className="size-7 shrink-0 rounded-md" style={{ background: "var(--brand-sage)" }} />
-            <span className="flex-1 space-y-1.5">
-              <span className="block h-2 rounded-full" style={{ width: w, background: "var(--cs-border-default)" }} />
-              <span className="block h-2 w-1/3 rounded-full" style={{ background: "var(--cs-border-subtle)" }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function CookDemo() {
-  return (
-    <ul className="w-full max-w-[280px] space-y-2">
-      {["200 g rice noodles", "2 eggs, beaten", "1 lime, juiced"].map((item, i) => (
-        <li
-          key={item}
-          className="hiw-step flex items-center gap-3 rounded-2xl px-3.5 py-3"
-          style={{ background: "var(--brand-white)", ["--i" as string]: i }}
-        >
-          <span
-            className="relative flex size-5 shrink-0 items-center justify-center rounded-full"
-            style={{ border: "1.5px solid var(--cs-border-default)" }}
-          >
-            <span
-              className="hiw-tick absolute inset-[-1.5px] flex items-center justify-center rounded-full"
-              style={{ background: "var(--brand-forest)", color: "var(--brand-white)" }}
-            >
-              <CheckIcon size={11} weight="bold" />
-            </span>
-          </span>
-          <span className="hiw-item relative text-[14px]" style={{ color: "var(--cs-text-primary)" }}>
-            {item}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SellDemo() {
-  return (
-    <div className="relative w-full max-w-[280px]">
-      <div className="rounded-2xl p-4" style={{ background: "var(--brand-white)" }}>
-        <div className="flex items-baseline justify-between">
-          <span className="text-[13px]" style={{ color: "var(--cs-text-tertiary)" }}>
-            Cookbook sold
-          </span>
-          <span className="text-[13px] tabular-nums" style={{ color: "var(--cs-text-tertiary)" }}>
-            $30.00
-          </span>
-        </div>
-        <p className="mt-1 text-[15px] font-medium" style={{ color: "var(--cs-text-primary)" }}>
-          Weeknight Noodles
+      <div className="mt-6 pt-6" style={{ borderTop: LINE }}>
+        <h3 className="font-semibold" style={{ color: INK, fontSize: "clamp(1.5rem, 2.2vw, 1.875rem)", letterSpacing: "-0.035em", lineHeight: 1.1 }}>
+          {step.title}
+        </h3>
+        <p className="mt-2.5 max-w-[34ch] text-base leading-relaxed" style={{ color: INK2 }}>
+          {step.line}
         </p>
-        <div className="mt-4 flex h-2.5 gap-[3px] overflow-hidden rounded-full">
-          <span className="hiw-bar block h-full w-[80%] rounded-full" style={{ background: "var(--brand-forest)" }} />
-          <span className="block h-full flex-1 rounded-full" style={{ background: "var(--brand-sage)" }} />
-        </div>
-        <div className="mt-2.5 flex justify-between text-[12px] tabular-nums">
-          <span style={{ color: "var(--cs-text-primary)" }}>You keep $24.00</span>
-          <span style={{ color: "var(--cs-text-tertiary)" }}>Fee $6.00</span>
-        </div>
       </div>
-      <span
-        className="hiw-toast absolute -top-3 right-3 rounded-full px-3 py-1 text-[12px] font-medium tabular-nums"
-        style={{ background: "var(--brand-lime)", color: "var(--brand-ink)" }}
-      >
-        +$24.00
-      </span>
-    </div>
+    </RiseCard>
   );
 }
-
-/* ── Section ───────────────────────────────────────────────────────── */
 
 export function ThreeSteps() {
+  const ref = useRef<HTMLDivElement>(null);
+  const play = useInView(ref, { once: true, amount: 0.3 });
   return (
     <section id="how-it-works" className={SECTION_Y}>
       <div className={CONTAINER}>
         <MaskedWords text="Three steps. That’s it." className="font-semibold" style={H2} />
-
-        <div className={`${HEAD_GAP} grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-6`}>
-          {STEPS.map(({ n, title, line, Demo }, i) => (
-            <Reveal key={title} delay={0.15 + i * 0.1}>
-              <div
-                aria-hidden
-                className="flex h-[260px] items-center justify-center rounded-[28px] p-6"
-                style={{ background: "var(--brand-mist)", border: "1px solid var(--cs-border-subtle)" }}
-              >
-                <Demo />
-              </div>
-              <div className="mt-7 flex items-baseline gap-3">
-                <span className="text-[13px] tabular-nums" style={{ color: "var(--cs-text-tertiary)" }}>
-                  {n}
-                </span>
-                <h3
-                  className="font-semibold"
-                  style={{
-                    color: "var(--cs-text-primary)",
-                    fontSize: "clamp(1.5rem, 2.2vw, 1.875rem)",
-                    letterSpacing: "-0.035em",
-                    lineHeight: 1.1,
-                  }}
-                >
-                  {title}
-                </h3>
-              </div>
-              <p className="mt-3 max-w-[32ch] text-base md:text-lg" style={{ color: "var(--cs-text-secondary)" }}>
-                {line}
-              </p>
-            </Reveal>
+        <div ref={ref} className={`${HEAD_GAP} grid grid-cols-1 gap-4 md:grid-cols-3`}>
+          {STEPS.map((step, i) => (
+            <StepCard key={step.title} i={i} play={play} step={step} />
           ))}
         </div>
       </div>
-
-      <style>{`
-        /* Every loop is 8s so the three demos breathe together. */
-        .hiw-type {
-          display: inline-block;
-          overflow: hidden;
-          white-space: nowrap;
-          border-right: 1.5px solid var(--brand-forest);
-          padding-right: 2px;
-          animation: hiw-type 8s steps(15, end) infinite, hiw-caret 0.9s step-end infinite;
-        }
-        @keyframes hiw-type {
-          0%, 6% { max-width: 0; }
-          30%, 86% { max-width: 9.5em; }
-          94%, 100% { max-width: 0; }
-        }
-        @keyframes hiw-caret { 50% { border-color: transparent; } }
-
-        .hiw-result {
-          opacity: 0;
-          animation: hiw-result 8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
-          animation-delay: calc(var(--i) * 0.12s);
-        }
-        @keyframes hiw-result {
-          0%, 32% { opacity: 0; transform: translateY(8px); }
-          40%, 84% { opacity: 1; transform: none; }
-          92%, 100% { opacity: 0; transform: translateY(-4px); }
-        }
-
-        .hiw-tick {
-          transform: scale(0);
-          animation: hiw-tick 8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
-          animation-delay: calc(var(--i) * 0.9s);
-        }
-        @keyframes hiw-tick {
-          0%, 12% { transform: scale(0); }
-          17%, 82% { transform: scale(1); }
-          88%, 100% { transform: scale(0); }
-        }
-        .hiw-step { animation: hiw-dim 8s ease infinite; animation-delay: calc(var(--i) * 0.9s); }
-        @keyframes hiw-dim {
-          0%, 14% { opacity: 1; }
-          20%, 82% { opacity: 0.55; }
-          88%, 100% { opacity: 1; }
-        }
-        .hiw-item::after {
-          content: "";
-          position: absolute;
-          left: 0; right: 0; top: 50%;
-          height: 1px;
-          background: currentColor;
-          transform: scaleX(0);
-          transform-origin: left center;
-          animation: hiw-strike 8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-        }
-        .hiw-step .hiw-item::after { animation-delay: calc(var(--i) * 0.9s); }
-        @keyframes hiw-strike {
-          0%, 14% { transform: scaleX(0); }
-          22%, 82% { transform: scaleX(1); }
-          88%, 100% { transform: scaleX(0); transform-origin: right center; }
-        }
-
-        .hiw-bar {
-          transform-origin: left center;
-          animation: hiw-bar 8s cubic-bezier(0.32, 0.72, 0, 1) infinite;
-        }
-        @keyframes hiw-bar {
-          0%, 10% { transform: scaleX(0); }
-          32%, 86% { transform: scaleX(1); }
-          94%, 100% { transform: scaleX(0); }
-        }
-        .hiw-toast {
-          opacity: 0;
-          animation: hiw-toast 8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
-        }
-        @keyframes hiw-toast {
-          0%, 32% { opacity: 0; transform: translateY(6px) scale(0.9); }
-          38%, 84% { opacity: 1; transform: none; }
-          90%, 100% { opacity: 0; transform: translateY(-4px); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .hiw-type, .hiw-result, .hiw-tick, .hiw-step, .hiw-item::after, .hiw-bar, .hiw-toast { animation: none; }
-          .hiw-type { max-width: none; border-right-color: transparent; }
-          .hiw-result, .hiw-toast { opacity: 1; }
-          .hiw-tick, .hiw-item::after { transform: none; }
-          .hiw-step { opacity: 0.55; }
-        }
-      `}</style>
     </section>
   );
 }
